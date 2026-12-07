@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>佳明运动轨迹地图</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <script
+    src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+    crossorigin=""
+  ></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: #0b1120;
+      color: #f8fafc;
+    }
+
+    #map {
+      width: 100%;
+      height: 100%;
+      background: #e5e7eb;
+      transition: background-color 0.25s ease;
+    }
+
+    #map.dark-mode {
+      background: radial-gradient(circle at 50% 42%, #13203b 0%, #0b1120 70%, #060913 100%);
+    }
+
+    .leaflet-control-attribution {
+      font-size: 10px !important;
+      background: rgba(15, 23, 42, 0.55) !important;
+      color: #cbd5e1 !important;
+      border-radius: 6px 0 0 0;
+    }
+
+    .leaflet-control-attribution a {
+      color: #93c5fd !important;
+    }
+
+    /* Top-right map switcher */
+    .layer-switcher {
+      position: fixed;
+      top: max(12px, env(safe-area-inset-top));
+      right: 12px;
+      z-index: 1000;
+      display: flex;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+    }
+
+    .switch-btn {
+      border: none;
+      outline: none;
+      cursor: pointer;
+      padding: 7px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+      background: transparent;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .switch-btn.active {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(37, 99, 235, 0.45);
+    }
+
+    /* Re-center button */
+    .recenter-btn {
+      position: fixed;
+      top: calc(max(12px, env(safe-area-inset-top)) + 48px);
+      right: 12px;
+      z-index: 1000;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #e2e8f0;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    }
+
+    .recenter-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Bottom floating translucent stats card */
+    .info-card {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      z-index: 1000;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: rgba(15, 23, 42, 0.80);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
+      color: #f8fafc;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .activity-title {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: #ffffff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .activity-meta {
+      font-size: 11px;
+      color: #94a3b8;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .metric-item {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 11px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .metric-label {
+      font-size: 10px;
+      color: #94a3b8;
+      margin-bottom: 3px;
+    }
+
+    .metric-value {
+      font-size: 13px;
+      font-weight: 700;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .legend-row {
+      margin-top: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #94a3b8;
+    }
+
+    .legend-dots {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .legend-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot.start {
+      background: #22c55e;
+      box-shadow: 0 0 6px #22c55e;
+    }
+
+    .dot.end {
+      background: #ef4444;
+      box-shadow: 0 0 6px #ef4444;
+    }
+
+    .empty-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(11, 17, 32, 0.94);
+      text-align: center;
+    }
+
+    .empty-box {
+      max-width: 340px;
+      padding: 24px 20px;
+      border-radius: 18px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .empty-box h2 {
+      font-size: 17px;
+      margin-bottom: 8px;
+    }
+
+    .empty-box p {
+      font-size: 13px;
+      line-height: 1.6;
+      color: #cbd5e1;
+    }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+
+  <div class="layer-switcher" role="group" aria-label="底图切换">
+    <button id="btnAmap" class="switch-btn active" type="button">高德街道图</button>
+    <button id="btnDark" class="switch-btn" type="button">深色极简</button>
+  </div>
+
+  <button id="btnRecenter" class="recenter-btn" type="button">居中轨迹</button>
+
+  <div id="infoCard" class="info-card">
+    <div class="card-header">
+      <div id="actTitle" class="activity-title">运动轨迹</div>
+      <div id="actMeta" class="activity-meta"></div>
+    </div>
+    <div class="metrics-grid">
+      <div class="metric-item">
+        <div class="metric-label">距离</div>
+        <div id="mDist" class="metric-value">--</div>
+      </div>
+      <div class="metric-item">
+        <div class="metric-label">时长</div>
+        <div id="mDur" class="metric-value">--</div>
+      </div>
+      <div class="metric-item">
+        <div class="metric-label">配速/均速</div>
+        <div id="mPace" class="metric-value">--</div>
+      </div>
+      <div class="metric-item">
+        <div class="metric-label">平均心率</div>
+        <div id="mHr" class="metric-value">--</div>
+      </div>
+    </div>
+    <div class="legend-row">
+      <div class="legend-dots">
+        <span class="legend-dot"><span class="dot start"></span>起点</span>
+        <span class="legend-dot"><span class="dot end"></span>终点</span>
+      </div>
+      <span id="coordNote">GCJ-02 火星纠偏</span>
+    </div>
+  </div>
+
+  <div id="emptyOverlay" class="empty-overlay">
+    <div class="empty-box">
+      <h2>未检测到轨迹参数</h2>
+      <p>请通过 Telegram 机器人发送 <code>/last</code>，点击消息下方的「🗺️ 查看交互轨迹地图」打开此页面。所有轨迹均在本地浏览器解码，不经过任何后端服务器。</p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // Telegram WebApp initialization
+      const tg = window.Telegram && window.Telegram.WebApp;
+      if (tg) {
+        try {
+          tg.ready();
+          tg.expand();
+        } catch (e) {
+          console.warn("Telegram WebApp init warning:", e);
+        }
+      }
+
+      // Google Polyline Decoder (precision 1e5)
+      function decodePolyline(encoded) {
+        const points = [];
+        let index = 0;
+        let lat = 0;
+        let lng = 0;
+
+        while (index < encoded.length) {
+          let b;
+          let shift = 0;
+          let result = 0;
+          do {
+            b = encoded.charCodeAt(index++) - 63;
+            result |= (b & 0x1f) << shift;
+            shift += 5;
+          } while (b >= 0x20 && index < encoded.length);
+          const dlat = (result & 1) ? ~(result >> 1) : (result >> 1);
+          lat += dlat;
+
+          shift = 0;
+          result = 0;
+          do {
+            b = encoded.charCodeAt(index++) - 63;
+            result |= (b & 0x1f) << shift;
+            shift += 5;
+          } while (b >= 0x20 && index < encoded.length);
+          const dlng = (result & 1) ? ~(result >> 1) : (result >> 1);
+          lng += dlng;
+
+          points.push([lat / 1e5, lng / 1e5]);
+        }
+        return points;
+      }
+
+      // WGS-84 to GCJ-02 (China Mars Coordinate Conversion)
+      const PI = Math.PI;
+      const A = 6378245.0;
+      const EE = 0.00669342162296594323;
+
+      function outOfChina(lat, lng) {
+        return lng < 72.004 || lng > 137.8347 || lat < 0.8293 || lat > 55.8271;
+      }
+
+      function transformLat(x, y) {
+        let ret = -100.0 + 2.0 * x + 3.0 * y + 0.2 * y * y + 0.1 * x * y + 0.2 * Math.sqrt(Math.abs(x));
+        ret += ((20.0 * Math.sin(6.0 * x * PI) + 20.0 * Math.sin(2.0 * x * PI)) * 2.0) / 3.0;
+        ret += ((20.0 * Math.sin(y * PI) + 40.0 * Math.sin((y / 3.0) * PI)) * 2.0) / 3.0;
+        ret += ((160.0 * Math.sin((y / 12.0) * PI) + 320 * Math.sin((y * PI) / 30.0)) * 2.0) / 3.0;
+        return ret;
+      }
+
+      function transformLng(x, y) {
+        let ret = 300.0 + x + 2.0 * y + 0.1 * x * x + 0.1 * x * y + 0.1 * Math.sqrt(Math.abs(x));
+        ret += ((20.0 * Math.sin(6.0 * x * PI) + 20.0 * Math.sin(2.0 * x * PI)) * 2.0) / 3.0;
+        ret += ((20.0 * Math.sin(x * PI) + 40.0 * Math.sin((x / 3.0) * PI)) * 2.0) / 3.0;
+        ret += ((150.0 * Math.sin((x / 12.0) * PI) + 300.0 * Math.sin((x / 30.0) * PI)) * 2.0) / 3.0;
+        return ret;
+      }
+
+      function wgs84ToGcj02(lat, lng) {
+        if (outOfChina(lat, lng)) {
+          return [lat, lng];
+        }
+        let dLat = transformLat(lng - 105.0, lat - 35.0);
+        let dLng = transformLng(lng - 105.0, lat - 35.0);
+        const radLat = (lat / 180.0) * PI;
+        let magic = Math.sin(radLat);
+        magic = 1 - EE * magic * magic;
+        const sqrtMagic = Math.sqrt(magic);
+        dLat = (dLat * 180.0) / (((A * (1 - EE)) / (magic * sqrtMagic)) * PI);
+        dLng = (dLng * 180.0) / ((A / sqrtMagic) * Math.cos(radLat) * PI);
+        return [lat + dLat, lng + dLng];
+      }
+
+      // Parse URL hash parameters (#p=...&t=...&d=...&dur=...&pace=...&hr=...)
+      const rawHash = window.location.hash ? window.location.hash.slice(1) : "";
+      const params = new URLSearchParams(rawHash);
+
+      const encodedPoly = params.get("p") || "";
+      const title = params.get("t") || "佳明运动轨迹";
+      const dist = params.get("d") || "--";
+      const dur = params.get("dur") || "--";
+      const pace = params.get("pace") || "--";
+      const hr = params.get("hr") || "--";
+      const dt = params.get("dt") || "";
+      const actType = params.get("type") || "";
+
+      document.getElementById("actTitle").textContent = title;
+      document.getElementById("mDist").textContent = dist;
+      document.getElementById("mDur").textContent = dur;
+      document.getElementById("mPace").textContent = pace;
+      document.getElementById("mHr").textContent = hr;
+      document.getElementById("actMeta").textContent = [actType, dt].filter(Boolean).join(" · ");
+
+      if (!encodedPoly) {
+        document.getElementById("emptyOverlay").style.display = "flex";
+        return;
+      }
+
+      const wgsPoints = decodePolyline(encodedPoly);
+      if (!wgsPoints.length) {
+        document.getElementById("emptyOverlay").style.display = "flex";
+        return;
+      }
+
+      const gcjPoints = wgsPoints.map(([lat, lng]) => wgs84ToGcj02(lat, lng));
+
+      const mapEl = document.getElementById("map");
+      const map = L.map("map", {
+        zoomControl: false,
+        attributionControl: true,
+        preferCanvas: true,
+      });
+
+      const amapLayer = L.tileLayer(
+        "https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}",
+        {
+          subdomains: ["1", "2", "3", "4"],
+          maxZoom: 18,
+          minZoom: 3,
+          attribution: "&copy; 高德地图",
+        }
+      );
+
+      let currentMode = "amap";
+      let routeGroup = L.layerGroup().addTo(map);
+      let activeBounds = null;
+
+      function fitTrack() {
+        if (!activeBounds) return;
+        map.fitBounds(activeBounds, {
+          paddingTopLeft: [28, 74],
+          paddingBottomRight: [28, 190],
+          maxZoom: 17,
+          animate: true,
+        });
+      }
+
+      function renderTrack(mode) {
+        currentMode = mode;
+        routeGroup.clearLayers();
+
+        const pts = mode === "amap" ? gcjPoints : wgsPoints;
+        const startPt = pts[0];
+        const endPt = pts[pts.length - 1];
+
+        if (mode === "amap") {
+          mapEl.classList.remove("dark-mode");
+          if (!map.hasLayer(amapLayer)) {
+            amapLayer.addTo(map);
+          }
+          // Subtle dark casing + crisp vivid route line over street tiles
+          L.polyline(pts, {
+            color: "#1e3a8a",
+            weight: 6,
+            opacity: 0.35,
+            lineCap: "round",
+            lineJoin: "round",
+          }).addTo(routeGroup);
+
+          L.polyline(pts, {
+            color: "#2563eb",
+            weight: 4,
+            opacity: 0.95,
+            lineCap: "round",
+            lineJoin: "round",
+          }).addTo(routeGroup);
+
+          document.getElementById("coordNote").textContent = "高德街道 · GCJ-02 纠偏";
+        } else {
+          if (map.hasLayer(amapLayer)) {
+            map.removeLayer(amapLayer);
+          }
+          mapEl.classList.add("dark-mode");
+          // Neon outer glow + bright cyan core over pure dark canvas
+          L.polyline(pts, {
+            color: "#38bdf8",
+            weight: 10,
+            opacity: 0.22,
+            lineCap: "round",
+            lineJoin: "round",
+          }).addTo(routeGroup);
+
+          L.polyline(pts, {
+            color: "#38bdf8",
+            weight: 3.5,
+            opacity: 0.98,
+            lineCap: "round",
+            lineJoin: "round",
+          }).addTo(routeGroup);
+
+          document.getElementById("coordNote").textContent = "深色极简 · 原始 WGS-84";
+        }
+
+        // Start (Green) and End (Red) markers
+        L.circleMarker(startPt, {
+          radius: 7,
+          color: "#ffffff",
+          weight: 2.5,
+          fillColor: "#22c55e",
+          fillOpacity: 1,
+        })
+          .bindTooltip("起点", { direction: "top", offset: [0, -6] })
+          .addTo(routeGroup);
+
+        L.circleMarker(endPt, {
+          radius: 7,
+          color: "#ffffff",
+          weight: 2.5,
+          fillColor: "#ef4444",
+          fillOpacity: 1,
+        })
+          .bindTooltip("终点", { direction: "top", offset: [0, -6] })
+          .addTo(routeGroup);
+
+        activeBounds = L.latLngBounds(pts);
+        fitTrack();
+      }
+
+      const btnAmap = document.getElementById("btnAmap");
+      const btnDark = document.getElementById("btnDark");
+      const btnRecenter = document.getElementById("btnRecenter");
+
+      btnAmap.addEventListener("click", () => {
+        if (currentMode === "amap") return;
+        btnAmap.classList.add("active");
+        btnDark.classList.remove("active");
+        renderTrack("amap");
+      });
+
+      btnDark.addEventListener("click", () => {
+        if (currentMode === "dark") return;
+        btnDark.classList.add("active");
+        btnAmap.classList.remove("active");
+        renderTrack("dark");
+      });
+
+      btnRecenter.addEventListener("click", fitTrack);
+
+      // Default view: AMap street map with GCJ-02 offset correction
+      renderTrack("amap");
+    })();
+  </script>
+</body>
+</html>

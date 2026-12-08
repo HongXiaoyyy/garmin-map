@@ -853,7 +853,41 @@
       height: 100%;
       object-fit: contain;
       display: block;
+      user-select: auto;
+      -webkit-user-select: auto;
       -webkit-touch-callout: default;
+      pointer-events: auto;
+    }
+
+    .share-actions-row {
+      flex-shrink: 0;
+      display: flex;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .share-cta {
+      flex: 1;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .share-cta.secondary {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.20);
+      box-shadow: none;
+    }
+
+    .share-cta:active {
+      transform: scale(0.98);
     }
 
     .poster-hint {
@@ -916,24 +950,6 @@
       background: rgba(59, 130, 246, 0.28);
       border-color: #3b82f6;
       color: #ffffff;
-    }
-
-    .share-cta {
-      flex-shrink: 0;
-      width: 100%;
-      border: none;
-      border-radius: 14px;
-      padding: 12px;
-      font-size: 14px;
-      font-weight: 700;
-      color: #ffffff;
-      background: linear-gradient(135deg, #3b82f6, #2563eb);
-      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45);
-      cursor: pointer;
-    }
-
-    .share-cta:active {
-      transform: scale(0.98);
     }
 
     /* Toast */
@@ -1143,7 +1159,10 @@
       </div>
     </div>
 
-    <button id="btnShareSave" class="share-cta" type="button">📤 分享 / 保存高清海报</button>
+    <div class="share-actions-row">
+      <button id="btnShareSave" class="share-cta" type="button">📤 分享 / 保存海报</button>
+      <button id="btnOpenBrowser" class="share-cta secondary" type="button" style="display:none;">🌐 浏览器保存</button>
+    </div>
     <canvas id="posterCanvas" width="1080" height="1440" style="display:none;"></canvas>
   </div>
 
@@ -2418,15 +2437,56 @@
       const inpLoc = document.getElementById("inpPosterLoc");
       const togShowLoc = document.getElementById("togShowLoc");
       const togPaceMode = document.getElementById("togPaceMode");
+      const btnOpenBrowser = document.getElementById("btnOpenBrowser");
+      const posterHintEl = document.getElementById("posterHint");
 
+      const isInTgWebView = Boolean(tg && tg.platform && tg.platform !== "unknown");
       let posterTheme = "dark"; // dark | light | map | sticker
       let posterShowLoc = true;
       let posterUseSpeed = isCycling; // false = min/km pace, true = km/h speed
       let geoFetched = false;
       let posterRenderSeq = 0;
 
+      // Pre-cached PNG blob/file/objectURL so click handler invokes navigator.share synchronously!
+      let cachedPosterBlob = null;
+      let cachedPosterFile = null;
+      let cachedPosterObjUrl = null;
+      let cachedPosterFilename = "garmin-track.png";
+
       inpTitle.value = d.t || "佳明运动轨迹";
       inpLoc.value = d.loc || "";
+
+      if (isInTgWebView && typeof tg.openLink === "function") {
+        btnOpenBrowser.style.display = "block";
+        posterHintEl.textContent = "💡 TG 内置浏览器限制直接保存，点右侧「浏览器保存」可在 Safari/Chrome 原生存相册";
+      } else {
+        posterHintEl.textContent = "💡 点击下方按钮直接保存/分享，或长按上方图片存储到相册";
+      }
+
+      function buildExternalPosterUrl() {
+        const rawHash = window.location.hash ? window.location.hash.slice(1) : "";
+        const params = new URLSearchParams(rawHash);
+        params.set("poster", "1");
+        params.set("pt", posterTheme);
+        params.set("pcol", currentColorMode);
+        params.set("psloc", posterShowLoc ? "1" : "0");
+        params.set("pspd", posterUseSpeed ? "1" : "0");
+        if (inpTitle.value.trim()) params.set("ptitle", inpTitle.value.trim());
+        else params.delete("ptitle");
+        if (inpLoc.value.trim()) params.set("ploc", inpLoc.value.trim());
+        else params.delete("ploc");
+        return `${window.location.origin}${window.location.pathname}#${params.toString()}`;
+      }
+
+      function openPosterInExternalBrowser() {
+        const targetUrl = buildExternalPosterUrl();
+        if (tg && typeof tg.openLink === "function") {
+          showToast("🌐 正在用系统浏览器打开高清海报…");
+          tg.openLink(targetUrl, { try_instant_view: false });
+          return true;
+        }
+        return false;
+      }
 
       function syncPosterToggleUI() {
         togShowLoc.classList.toggle("active", posterShowLoc);
@@ -2868,10 +2928,21 @@
         ctx.fillText("GARMIN TRACK", W / 2, 1412);
         ctx.restore();
 
-        // Render PNG Data URL into visible <img> (with zero-taint safety guard)
+        // Export PNG into pre-cached Blob/File + Blob ObjectURL for <img> (better mobile long-press & sync share!)
+        const dateSlug = String(d.dt || "").slice(0, 10).replace(/[^\d]/g, "") || "activity";
+        cachedPosterFilename = `garmin-track-${dateSlug}.png`;
         try {
-          const dataUrl = posterCanvas.toDataURL("image/png");
-          posterImg.src = dataUrl;
+          const blob = await new Promise((resolve) => posterCanvas.toBlob(resolve, "image/png"));
+          if (seq !== posterRenderSeq) return;
+          if (blob) {
+            cachedPosterBlob = blob;
+            cachedPosterFile = new File([blob], cachedPosterFilename, { type: "image/png" });
+            if (cachedPosterObjUrl) URL.revokeObjectURL(cachedPosterObjUrl);
+            cachedPosterObjUrl = URL.createObjectURL(blob);
+            posterImg.src = cachedPosterObjUrl;
+          } else {
+            posterImg.src = posterCanvas.toDataURL("image/png");
+          }
         } catch (err) {
           console.error("Canvas export tainted fallback:", err);
           if (posterTheme === "map") {
@@ -2948,38 +3019,50 @@
         renderSharePoster();
       });
 
-      document.getElementById("btnShareSave").addEventListener("click", async () => {
-        const dateSlug = String(d.dt || "").slice(0, 10).replace(/[^\d]/g, "") || "activity";
-        const filename = `garmin-track-${dateSlug}.png`;
-        try {
-          const blob = await new Promise((resolve) => posterCanvas.toBlob(resolve, "image/png"));
-          if (!blob) {
-            showToast("生成图片失败，请长按预览图保存");
-            return;
-          }
-          const file = new File([blob], filename, { type: "image/png" });
-          if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            await navigator.share({
-              files: [file],
-              title: inpTitle.value.trim() || "佳明运动海报",
-            });
-            return;
-          }
-          // Fallback: <a download>
-          const dlUrl = URL.createObjectURL(blob);
-          const a = document.createElement("a");
-          a.href = dlUrl;
-          a.download = filename;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          setTimeout(() => URL.revokeObjectURL(dlUrl), 3000);
-          showToast("✅ 已触发海报下载，如未弹出请长按上方图片保存");
-        } catch (err) {
-          if (err && err.name === "AbortError") return;
-          showToast("💡 请直接长按上方预览图保存或转发");
-        }
+      btnOpenBrowser.addEventListener("click", () => {
+        openPosterInExternalBrowser();
       });
+
+      document.getElementById("btnShareSave").addEventListener("click", () => {
+        if (!cachedPosterBlob || !cachedPosterFile) {
+          showToast("海报正在渲染，请稍等 1 秒再试");
+          return;
+        }
+
+        // 1. Synchronous Web Share Level 2 (preserves transient user gesture on iOS/Android!)
+        if (navigator.canShare && navigator.canShare({ files: [cachedPosterFile] })) {
+          navigator.share({
+            files: [cachedPosterFile],
+            title: inpTitle.value.trim() || "佳明运动海报",
+          }).catch((err) => {
+            if (err && err.name === "AbortError") return;
+            // Inside Telegram WebView where Web Share rejects files -> jump straight to system browser!
+            if (isInTgWebView && openPosterInExternalBrowser()) return;
+            triggerAnchorDownload();
+          });
+          return;
+        }
+
+        // 2. Inside Telegram WebView where file share & <a download> are blocked -> open in Safari/Chrome!
+        if (isInTgWebView && openPosterInExternalBrowser()) {
+          return;
+        }
+
+        // 3. Regular desktop/mobile browser fallback: direct <a download>
+        triggerAnchorDownload();
+      });
+
+      function triggerAnchorDownload() {
+        if (!cachedPosterBlob) return;
+        const dlUrl = cachedPosterObjUrl || URL.createObjectURL(cachedPosterBlob);
+        const a = document.createElement("a");
+        a.href = dlUrl;
+        a.download = cachedPosterFilename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast("✅ 已触发海报下载，也可长按上方图片保存到相册");
+      }
 
       // Window resize keeps snap heights & chart crisp
       window.addEventListener("resize", () => {
@@ -2992,6 +3075,35 @@
       updateSnapChips();
       setBasemap("amap", true);
       updateHud(0);
+
+      // 16. Auto-open Share Poster Studio if redirected from Telegram WebView (?/#poster=1)
+      const initParams = new URLSearchParams(window.location.hash ? window.location.hash.slice(1) : "");
+      if (initParams.get("poster") === "1") {
+        const pt = initParams.get("pt");
+        if (pt && ["dark", "light", "map", "sticker"].includes(pt)) {
+          posterTheme = pt;
+          document.querySelectorAll("#posterThemePills .theme-pill").forEach((b) => {
+            b.classList.toggle("active", b.dataset.theme === pt);
+          });
+        }
+        const pcol = initParams.get("pcol");
+        if (pcol && ["classic", "pace", "hr", "grade"].includes(pcol)) {
+          currentColorMode = pcol;
+          renderRoute();
+        }
+        if (initParams.has("ptitle")) inpTitle.value = initParams.get("ptitle") || "";
+        if (initParams.has("ploc")) inpLoc.value = initParams.get("ploc") || "";
+        if (initParams.has("psloc")) posterShowLoc = initParams.get("psloc") !== "0";
+        if (initParams.has("pspd")) posterUseSpeed = initParams.get("pspd") === "1";
+        syncPosterToggleUI();
+
+        shareModal.classList.add("open");
+        renderSharePoster();
+        if (!inpLoc.value.trim()) maybeAutoReverseGeocode();
+        if (!isInTgWebView) {
+          showToast("✅ 已在系统浏览器打开，可点击保存或长按存图");
+        }
+      }
     })();
   </script>
 </body>

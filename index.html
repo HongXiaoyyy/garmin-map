@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>佳明运动轨迹与分析</title>
+  <title>佳明路书级运动轨迹分析</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link
     rel="stylesheet"
@@ -17,32 +17,32 @@
   <style>
     :root {
       --bg-canvas: #0b1120;
-      --surface: rgba(15, 23, 42, 0.86);
+      --surface: rgba(15, 23, 42, 0.88);
       --surface-solid: #0f172a;
       --surface-soft: rgba(255, 255, 255, 0.065);
       --border: rgba(255, 255, 255, 0.13);
       --text-primary: #f8fafc;
       --text-secondary: #94a3b8;
       --accent: #3b82f6;
-      --accent-soft: rgba(59, 130, 246, 0.18);
+      --accent-soft: rgba(59, 130, 246, 0.20);
       --green: #22c55e;
       --red: #ef4444;
       --amber: #f59e0b;
       --cyan: #38bdf8;
-      --shadow: 0 12px 34px rgba(0, 0, 0, 0.36);
+      --shadow: 0 12px 34px rgba(0, 0, 0, 0.38);
     }
 
     body.theme-light {
       --bg-canvas: #f1f5f9;
-      --surface: rgba(255, 255, 255, 0.90);
+      --surface: rgba(255, 255, 255, 0.92);
       --surface-solid: #ffffff;
-      --surface-soft: rgba(15, 23, 42, 0.045);
-      --border: rgba(15, 23, 42, 0.10);
+      --surface-soft: rgba(15, 23, 42, 0.048);
+      --border: rgba(15, 23, 42, 0.11);
       --text-primary: #0f172a;
       --text-secondary: #64748b;
       --accent: #2563eb;
       --accent-soft: rgba(37, 99, 235, 0.12);
-      --shadow: 0 10px 30px rgba(15, 23, 42, 0.16);
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.15);
     }
 
     * {
@@ -75,7 +75,7 @@
 
     .leaflet-control-attribution {
       font-size: 9px !important;
-      background: rgba(15, 23, 42, 0.45) !important;
+      background: rgba(15, 23, 42, 0.48) !important;
       color: #cbd5e1 !important;
       border-radius: 6px 0 0 0;
     }
@@ -84,22 +84,82 @@
       color: #93c5fd !important;
     }
 
-    /* Top-right floating controls */
-    .top-controls {
+    /* KM milestone badge */
+    .km-badge {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.88);
+      color: #ffffff;
+      border: 1.5px solid #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 17px;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+    }
+
+    /* Pulsing interactive locator */
+    .pulse-locator {
+      position: relative;
+      width: 22px;
+      height: 22px;
+      pointer-events: none;
+    }
+
+    .pulse-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: rgba(59, 130, 246, 0.36);
+      animation: pulseAnim 1.5s ease-out infinite;
+    }
+
+    .pulse-core {
+      position: absolute;
+      left: 5px;
+      top: 5px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #2563eb;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 0 8px rgba(37, 99, 235, 0.85);
+    }
+
+    @keyframes pulseAnim {
+      0% { transform: scale(0.85); opacity: 0.9; }
+      100% { transform: scale(2.1); opacity: 0; }
+    }
+
+    /* Top floating controls */
+    .top-bar {
       position: fixed;
-      top: max(12px, env(safe-area-inset-top));
-      right: 12px;
+      top: max(10px, env(safe-area-inset-top));
+      left: 10px;
+      right: 10px;
       z-index: 1000;
       display: flex;
       flex-direction: column;
-      align-items: flex-end;
-      gap: 8px;
+      gap: 7px;
+      pointer-events: none;
     }
 
-    .layer-capsule {
+    .top-row {
       display: flex;
-      gap: 4px;
-      padding: 4px;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .capsule {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px;
       border-radius: 999px;
       background: var(--surface);
       backdrop-filter: blur(14px);
@@ -108,49 +168,61 @@
       box-shadow: var(--shadow);
     }
 
-    .layer-btn {
+    .pill-btn {
       border: none;
       outline: none;
       cursor: pointer;
-      padding: 6px 11px;
+      padding: 5px 9px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
       color: var(--text-secondary);
       background: transparent;
-      transition: all 0.2s ease;
+      transition: all 0.18s ease;
       white-space: nowrap;
     }
 
-    .layer-btn.active {
+    .pill-btn.active {
       background: linear-gradient(135deg, #3b82f6, #2563eb);
       color: #ffffff;
-      box-shadow: 0 2px 10px rgba(37, 99, 235, 0.4);
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.42);
     }
 
-    .recenter-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-primary);
-      background: var(--surface);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      cursor: pointer;
-      box-shadow: var(--shadow);
-      transition: transform 0.15s ease;
+    .pill-btn.toggled {
+      background: var(--accent-soft);
+      color: var(--accent);
     }
 
-    .recenter-btn:active {
+    .pill-btn:active {
       transform: scale(0.95);
     }
 
-    /* Bottom Expandable Drawer (Keep / Strava style) */
+    /* Color legend mini strip */
+    .color-legend {
+      pointer-events: auto;
+      display: none;
+      align-items: center;
+      gap: 7px;
+      align-self: flex-start;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      box-shadow: var(--shadow);
+    }
+
+    .legend-bar {
+      width: 68px;
+      height: 6px;
+      border-radius: 999px;
+    }
+
+    /* Bottom Expandable Drawer */
     .drawer {
       position: fixed;
       left: 10px;
@@ -165,13 +237,12 @@
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
-      max-height: 76vh;
+      max-height: 80vh;
       overflow: hidden;
-      transition: max-height 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .drawer-head {
-      padding: 8px 16px 12px;
+      padding: 7px 15px 11px;
       cursor: pointer;
       user-select: none;
       flex-shrink: 0;
@@ -181,8 +252,8 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
-      margin-bottom: 8px;
+      gap: 3px;
+      margin-bottom: 7px;
     }
 
     .drag-pill {
@@ -197,15 +268,14 @@
       font-size: 10px;
       font-weight: 600;
       color: var(--text-secondary);
-      letter-spacing: 0.2px;
     }
 
     .title-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 10px;
+      gap: 8px;
+      margin-bottom: 9px;
     }
 
     .title-main {
@@ -214,7 +284,7 @@
     }
 
     .act-title {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
       line-height: 1.25;
       color: var(--text-primary);
@@ -261,39 +331,31 @@
       vertical-align: middle;
     }
 
-    .dot.start {
-      background: var(--green);
-      box-shadow: 0 0 6px var(--green);
-    }
+    .dot.start { background: var(--green); box-shadow: 0 0 6px var(--green); }
+    .dot.end { background: var(--red); box-shadow: 0 0 6px var(--red); }
 
-    .dot.end {
-      background: var(--red);
-      box-shadow: 0 0 6px var(--red);
-    }
-
-    /* Core 4 metrics */
     .core-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 7px;
+      gap: 6px;
     }
 
     .core-cell {
       background: var(--surface-soft);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px 4px;
+      border-radius: 11px;
+      padding: 7px 4px;
       text-align: center;
     }
 
     .core-val {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 800;
       color: var(--text-primary);
-      letter-spacing: -0.2px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      font-variant-numeric: tabular-nums;
     }
 
     .core-lbl {
@@ -308,58 +370,132 @@
       -webkit-overflow-scrolling: touch;
       max-height: 0;
       opacity: 0;
-      padding: 0 16px;
-      transition: max-height 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, padding 0.25s ease;
+      padding: 0 15px;
+      transition: max-height 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, padding 0.24s ease;
     }
 
     .drawer.expanded .drawer-body {
-      max-height: 52vh;
+      max-height: 55vh;
       opacity: 1;
-      padding: 4px 16px 16px;
+      padding: 2px 15px 15px;
     }
 
     .section {
-      margin-top: 12px;
-      padding-top: 12px;
+      margin-top: 11px;
+      padding-top: 11px;
       border-top: 1px solid var(--border);
     }
 
     .section:first-child {
-      margin-top: 4px;
+      margin-top: 2px;
     }
 
     .section-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 9px;
-      gap: 8px;
+      margin-bottom: 8px;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     .section-title {
       font-size: 12px;
       font-weight: 700;
       color: var(--text-primary);
-      letter-spacing: 0.2px;
     }
 
-    /* 3-column advanced metrics */
+    /* Live HUD strip above canvas */
+    .hud-bar {
+      padding: 7px 10px;
+      margin-bottom: 7px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+
+    .chart-tabs {
+      display: inline-flex;
+      gap: 3px;
+      padding: 2px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+
+    .chart-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .chart-tab.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .chart-meta {
+      display: flex;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chart-meta b {
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 152px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    #chartCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    /* 3-col advanced metrics */
     .adv-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 7px;
+      gap: 6px;
     }
 
     .adv-cell {
       background: var(--surface-soft);
       border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 8px 6px;
+      border-radius: 10px;
+      padding: 7px 5px;
       text-align: center;
     }
 
     .adv-val {
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       color: var(--text-primary);
       white-space: nowrap;
@@ -373,74 +509,30 @@
       color: var(--text-secondary);
     }
 
-    /* Native SVG Charts */
-    .chart-tabs {
-      display: flex;
-      gap: 4px;
-      padding: 2px;
-      border-radius: 999px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-    }
-
-    .chart-tab {
-      border: none;
-      background: transparent;
-      color: var(--text-secondary);
-      font-size: 11px;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .chart-tab.active {
-      background: var(--accent);
-      color: #ffffff;
-    }
-
-    .chart-stats {
-      display: flex;
-      gap: 10px;
-      font-size: 11px;
-      color: var(--text-secondary);
-      margin-bottom: 6px;
-      flex-wrap: wrap;
-    }
-
-    .chart-stats b {
-      color: var(--text-primary);
-      font-weight: 700;
-    }
-
-    .svg-box {
-      width: 100%;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px 6px 4px;
-    }
-
-    .svg-box svg {
-      width: 100%;
-      height: 126px;
-      display: block;
-    }
-
-    /* Splits horizontal bars */
+    /* Interactive Splits */
     .splits-list {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
 
     .split-row {
       display: grid;
-      grid-template-columns: 58px 1fr 78px;
+      grid-template-columns: 60px 1fr 80px;
       align-items: center;
       gap: 8px;
       font-size: 11px;
+      padding: 5px 7px;
+      border-radius: 9px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .split-row:hover,
+    .split-row.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
     }
 
     .split-lbl {
@@ -450,7 +542,7 @@
     }
 
     .split-track {
-      height: 10px;
+      height: 9px;
       border-radius: 999px;
       background: var(--surface-soft);
       overflow: hidden;
@@ -460,7 +552,6 @@
       height: 100%;
       border-radius: 999px;
       background: linear-gradient(90deg, #3b82f6, #38bdf8);
-      transition: width 0.35s ease;
     }
 
     .split-row.fastest .split-bar {
@@ -483,7 +574,7 @@
     .empty-overlay {
       position: fixed;
       inset: 0;
-      z-index: 1200;
+      z-index: 1300;
       display: none;
       align-items: center;
       justify-content: center;
@@ -496,40 +587,60 @@
       max-width: 340px;
       padding: 24px 20px;
       border-radius: 18px;
-      background: rgba(30, 41, 59, 0.9);
+      background: rgba(30, 41, 59, 0.92);
       border: 1px solid rgba(255, 255, 255, 0.14);
       color: #f8fafc;
     }
 
-    .empty-box h2 {
-      font-size: 17px;
-      margin-bottom: 8px;
-    }
-
-    .empty-box p {
-      font-size: 13px;
-      line-height: 1.6;
-      color: #cbd5e1;
-    }
+    .empty-box h2 { font-size: 17px; margin-bottom: 8px; }
+    .empty-box p { font-size: 13px; line-height: 1.6; color: #cbd5e1; }
   </style>
 </head>
 <body>
   <div id="map"></div>
 
-  <div class="top-controls">
-    <div class="layer-capsule" role="group" aria-label="底图切换">
-      <button id="btnAmap" class="layer-btn active" type="button">高德街道</button>
-      <button id="btnSat" class="layer-btn" type="button">高德卫星</button>
-      <button id="btnDark" class="layer-btn" type="button">深色极简</button>
+  <div class="top-bar">
+    <div class="top-row">
+      <!-- Playback + KM + Recenter -->
+      <div class="capsule">
+        <button id="btnPlay" class="pill-btn" type="button">▶️ 回放</button>
+        <button id="btnSpeed" class="pill-btn" type="button">1x</button>
+        <button id="btnKm" class="pill-btn toggled" type="button">KM</button>
+        <button id="btnRecenter" class="pill-btn" type="button">🎯</button>
+      </div>
+
+      <!-- 4 Basemaps -->
+      <div class="capsule" role="group" aria-label="底图切换">
+        <button id="btnMapAmap" class="pill-btn active" type="button">街道</button>
+        <button id="btnMapSat" class="pill-btn" type="button">卫星</button>
+        <button id="btnMapTopo" class="pill-btn" type="button">地形</button>
+        <button id="btnMapDark" class="pill-btn" type="button">极简</button>
+      </div>
     </div>
-    <button id="btnRecenter" class="recenter-btn" type="button">🎯 居中视角</button>
+
+    <div class="top-row">
+      <!-- 4 Trajectory Color Modes -->
+      <div class="capsule" role="group" aria-label="轨迹着色">
+        <button id="btnColClassic" class="pill-btn active" type="button">经典</button>
+        <button id="btnColPace" class="pill-btn" type="button">配速</button>
+        <button id="btnColHr" class="pill-btn" type="button">心率</button>
+        <button id="btnColGrade" class="pill-btn" type="button">坡度</button>
+      </div>
+
+      <div id="colorLegend" class="color-legend">
+        <span id="legLeft">快</span>
+        <span id="legBar" class="legend-bar"></span>
+        <span id="legRight">慢</span>
+      </div>
+    </div>
   </div>
 
+  <!-- Bottom Expandable Drawer -->
   <div id="drawer" class="drawer">
     <div id="drawerHead" class="drawer-head">
       <div class="drag-bar-wrap">
         <div class="drag-pill"></div>
-        <div id="expandHint" class="expand-hint">点击展开更多数据与图表 ⌃</div>
+        <div id="expandHint" class="expand-hint">点击展开路书分析 · 双向联动图表与分段 ⌃</div>
       </div>
 
       <div class="title-row">
@@ -567,7 +678,20 @@
     </div>
 
     <div id="drawerBody" class="drawer-body">
-      <!-- 1. Advanced 3-col grid -->
+      <!-- Interactive Bi-Directional Canvas Chart -->
+      <div id="secChart" class="section" style="display:none;">
+        <div class="section-head">
+          <div class="section-title">📊 交互分析（滑动联动地图）</div>
+          <div id="chartTabs" class="chart-tabs"></div>
+        </div>
+        <div id="hudBar" class="hud-bar">📍 拖动下方图表或点击地图轨迹查看实时数据</div>
+        <div id="chartMeta" class="chart-meta"></div>
+        <div class="canvas-wrap">
+          <canvas id="chartCanvas"></canvas>
+        </div>
+      </div>
+
+      <!-- 3-Col Advanced Metrics -->
       <div id="secAdv" class="section" style="display:none;">
         <div class="section-head">
           <div class="section-title">📈 进阶运动指标</div>
@@ -575,22 +699,10 @@
         <div id="advGrid" class="adv-grid"></div>
       </div>
 
-      <!-- 2. Native SVG Charts -->
-      <div id="secChart" class="section" style="display:none;">
-        <div class="section-head">
-          <div class="section-title">〰️ 轨迹趋势曲线</div>
-          <div id="chartTabs" class="chart-tabs"></div>
-        </div>
-        <div id="chartStats" class="chart-stats"></div>
-        <div class="svg-box">
-          <svg id="trendSvg" viewBox="0 0 340 128" preserveAspectRatio="none"></svg>
-        </div>
-      </div>
-
-      <!-- 3. Per-km Splits -->
+      <!-- Interactive Per-KM Splits -->
       <div id="secSplits" class="section" style="display:none;">
         <div class="section-head">
-          <div id="splitsTitle" class="section-title">⏱️ 分段配速</div>
+          <div id="splitsTitle" class="section-title">⏱️ 每公里分段（点击聚焦地图）</div>
         </div>
         <div id="splitsList" class="splits-list"></div>
       </div>
@@ -599,75 +711,88 @@
 
   <div id="emptyOverlay" class="empty-overlay">
     <div class="empty-box">
-      <h2>未检测到运动轨迹数据</h2>
-      <p>请在 Telegram 机器人中发送 <code>/list</code> 或 <code>/last</code>，点击「🗺️ 查看交互轨迹与图表」按钮打开本页。轨迹与图表完全在本地浏览器解析，不经过任何后端服务器。</p>
+      <h2>未检测到轨迹数据</h2>
+      <p>请在 Telegram 机器人中发送 <code>/list</code>、<code>/last</code> 或 <code>/map 活动ID</code>，点击「🗺️ 查看交互轨迹与图表」打开。所有轨迹与图表均在本地浏览器实时解码。</p>
     </div>
   </div>
 
   <script>
-    (function () {
-      // 1. Telegram WebApp init & theme adaptation
+    (async function () {
+      // 1. Telegram WebApp SDK Init + Vertical Swipe Lock + Theme Sync
       const tg = window.Telegram && window.Telegram.WebApp;
       if (tg) {
         try {
           tg.ready();
           tg.expand();
+          if (typeof tg.disableVerticalSwipes === "function") {
+            tg.disableVerticalSwipes();
+          }
           if (tg.colorScheme === "light") {
             document.body.classList.add("theme-light");
           }
           tg.onEvent("themeChanged", () => {
             document.body.classList.toggle("theme-light", tg.colorScheme === "light");
+            if (typeof redrawChart === "function") redrawChart();
           });
         } catch (e) {
           console.warn("Telegram WebApp init warning:", e);
         }
       }
 
-      // 2. Decode URL-safe Base64 UTF-8 JSON (#j=...) with legacy #p=... fallback
-      function decodeBase64UrlJson(b64u) {
+      // 2. Decoders (#z= raw deflate, #j= base64 json, #p= legacy polyline)
+      function b64UrlToBytes(b64u) {
         let b64 = b64u.replace(/-/g, "+").replace(/_/g, "/");
         while (b64.length % 4 !== 0) b64 += "=";
         const bin = atob(b64);
         const bytes = new Uint8Array(bin.length);
         for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        const jsonText = new TextDecoder("utf-8").decode(bytes);
-        return JSON.parse(jsonText);
+        return bytes;
       }
 
-      function parseHashData() {
-        const rawHash = window.location.hash ? window.location.hash.slice(1) : "";
-        if (!rawHash) return null;
-        const params = new URLSearchParams(rawHash);
-        const jParam = params.get("j");
-        if (jParam) {
-          try {
-            return decodeBase64UrlJson(jParam);
-          } catch (e) {
-            console.error("Failed to decode #j payload:", e);
-            return null;
-          }
+      async function inflateRawToText(bytes) {
+        if (typeof DecompressionStream === "undefined") {
+          throw new Error("当前浏览器不支持 DecompressionStream('deflate-raw')");
         }
-        // Legacy format fallback (#p=...&t=...&d=...)
-        const p = params.get("p");
-        if (!p) return null;
-        return {
-          p,
-          t: params.get("t") || "佳明运动轨迹",
-          ty: params.get("type") || "",
-          dt: params.get("dt") || "",
-          d: params.get("d") || "--",
-          dur: params.get("dur") || "--",
-          ap: params.get("pace") || "--",
-          hr: params.get("hr") || "--",
-        };
+        const ds = new DecompressionStream("deflate-raw");
+        const stream = new Blob([bytes]).stream().pipeThrough(ds);
+        return await new Response(stream).text();
       }
 
-      // 3. Google Polyline decoder (precision 1e5)
+      function decodeDeltaColumn(val, scale = 1) {
+        if (!val) return null;
+        if (Array.isArray(val)) {
+          const out = new Array(val.length);
+          let acc = 0;
+          for (let i = 0; i < val.length; i++) {
+            acc += val[i];
+            out[i] = scale === 1 ? acc : acc / scale;
+          }
+          return out;
+        }
+        if (typeof val === "string") {
+          const out = [];
+          let index = 0;
+          let acc = 0;
+          while (index < val.length) {
+            let b, shift = 0, result = 0;
+            do {
+              b = val.charCodeAt(index++) - 63;
+              result |= (b & 0x1f) << shift;
+              shift += 5;
+            } while (b >= 0x20 && index < val.length);
+            const dv = (result & 1) ? ~(result >> 1) : (result >> 1);
+            acc += dv;
+            out.push(scale === 1 ? acc : acc / scale);
+          }
+          return out;
+        }
+        return null;
+      }
+
       function decodePolyline(encoded) {
-        const points = [];
-        let index = 0;
-        let lat = 0;
-        let lng = 0;
+        const lats = [];
+        const lons = [];
+        let index = 0, lat = 0, lng = 0;
         while (index < encoded.length) {
           let b, shift = 0, result = 0;
           do {
@@ -676,256 +801,332 @@
             shift += 5;
           } while (b >= 0x20 && index < encoded.length);
           lat += (result & 1) ? ~(result >> 1) : (result >> 1);
-
-          shift = 0;
-          result = 0;
+          shift = 0; result = 0;
           do {
             b = encoded.charCodeAt(index++) - 63;
             result |= (b & 0x1f) << shift;
             shift += 5;
           } while (b >= 0x20 && index < encoded.length);
           lng += (result & 1) ? ~(result >> 1) : (result >> 1);
-
-          points.push([lat / 1e5, lng / 1e5]);
+          lats.push(lat / 1e5);
+          lons.push(lng / 1e5);
         }
-        return points;
+        return { lats, lons };
       }
 
-      // 4. WGS-84 to GCJ-02 (China Mars offset)
-      const PI = Math.PI;
-      const A = 6378245.0;
-      const EE = 0.00669342162296594323;
+      function haversineM(lat1, lon1, lat2, lon2) {
+        const R = 6371000;
+        const p1 = lat1 * Math.PI / 180;
+        const p2 = lat2 * Math.PI / 180;
+        const dp = (lat2 - lat1) * Math.PI / 180;
+        const dl = (lon2 - lon1) * Math.PI / 180;
+        const a = Math.sin(dp / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2;
+        return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(Math.max(0, 1 - a)));
+      }
 
+      async function loadPayload() {
+        const rawHash = window.location.hash ? window.location.hash.slice(1) : "";
+        if (!rawHash) return null;
+        const params = new URLSearchParams(rawHash);
+
+        if (params.get("z")) {
+          try {
+            const bytes = b64UrlToBytes(params.get("z"));
+            const text = await inflateRawToText(bytes);
+            return { version: "z", raw: JSON.parse(text) };
+          } catch (e) {
+            console.error("Failed to inflate #z payload:", e);
+            return null;
+          }
+        }
+        if (params.get("j")) {
+          try {
+            const bytes = b64UrlToBytes(params.get("j"));
+            const text = new TextDecoder("utf-8").decode(bytes);
+            return { version: "j", raw: JSON.parse(text) };
+          } catch (e) {
+            console.error("Failed to decode #j payload:", e);
+            return null;
+          }
+        }
+        if (params.get("p")) {
+          return {
+            version: "p",
+            raw: {
+              p: params.get("p"),
+              t: params.get("t") || "佳明运动轨迹",
+              ty: params.get("type") || "",
+              dt: params.get("dt") || "",
+              d: params.get("d") || "--",
+              dur: params.get("dur") || "--",
+              ap: params.get("pace") || "--",
+              ahr: params.get("hr") || "--",
+            },
+          };
+        }
+        return null;
+      }
+
+      const loaded = await loadPayload();
+      if (!loaded || !loaded.raw) {
+        document.getElementById("emptyOverlay").style.display = "flex";
+        return;
+      }
+      const d = loaded.raw;
+
+      // Normalize 6-dim synchronized arrays regardless of #z / #j / #p
+      let lats = [], lons = [], eles = null, hrs = null, dists = null, times = null;
+
+      if (loaded.version === "z" && d.la && d.lo) {
+        lats = decodeDeltaColumn(d.la, 100000) || [];
+        lons = decodeDeltaColumn(d.lo, 100000) || [];
+        eles = d.el ? decodeDeltaColumn(d.el, 10) : null;
+        hrs = d.hr ? decodeDeltaColumn(d.hr, 1) : null;
+        dists = d.ds ? decodeDeltaColumn(d.ds, 1) : null;
+        times = d.tm ? decodeDeltaColumn(d.tm, 1) : null;
+      } else if (d.p) {
+        const poly = decodePolyline(d.p);
+        lats = poly.lats;
+        lons = poly.lons;
+        // Resample legacy elc / hrc onto track length if present
+        if (Array.isArray(d.elc) && d.elc.length >= 2) {
+          eles = lats.map((_, i) => d.elc[Math.round(i * (d.elc.length - 1) / Math.max(1, lats.length - 1))]);
+        }
+        if (Array.isArray(d.hrc) && d.hrc.length >= 2) {
+          hrs = lats.map((_, i) => d.hrc[Math.round(i * (d.hrc.length - 1) / Math.max(1, lats.length - 1))]);
+        }
+      }
+
+      const N = Math.min(lats.length, lons.length);
+      if (N < 2) {
+        document.getElementById("emptyOverlay").style.display = "flex";
+        return;
+      }
+      lats = lats.slice(0, N);
+      lons = lons.slice(0, N);
+      if (eles && eles.length !== N) eles = null;
+      if (hrs && hrs.length !== N) hrs = null;
+
+      if (!dists || dists.length !== N) {
+        dists = new Array(N);
+        dists[0] = 0;
+        for (let i = 1; i < N; i++) {
+          dists[i] = dists[i - 1] + haversineM(lats[i - 1], lons[i - 1], lats[i], lons[i]);
+        }
+      }
+      if (!times || times.length !== N) {
+        times = null;
+      }
+
+      const tk = String(d.tk || "").toLowerCase();
+      const isCycling = tk.includes("bik") || tk.includes("cycl");
+
+      // 3. Compute Smoothed Instant Pace (5-pt window) & Instant Grade (%)
+      function movingAvg(arr, win = 5) {
+        const half = Math.floor(win / 2);
+        return arr.map((_, i) => {
+          let sum = 0, cnt = 0;
+          for (let j = Math.max(0, i - half); j <= Math.min(arr.length - 1, i + half); j++) {
+            if (arr[j] != null && Number.isFinite(arr[j])) {
+              sum += arr[j];
+              cnt++;
+            }
+          }
+          return cnt ? sum / cnt : null;
+        });
+      }
+
+      let paceSecArr = null;
+      let speedKmhArr = null;
+      if (times && dists && dists[N - 1] > 30) {
+        const rawPace = new Array(N).fill(null);
+        const minPace = isCycling ? 42 : 125;   // 85 km/h or 2'05"/km
+        const maxPace = isCycling ? 900 : 900;  // 4 km/h or 15'00"/km
+        for (let i = 0; i < N; i++) {
+          let j0 = Math.max(0, i - 2);
+          let j1 = Math.min(N - 1, i + 2);
+          while (j1 < N - 1 && (dists[j1] - dists[j0]) < 20) j1++;
+          while (j0 > 0 && (dists[j1] - dists[j0]) < 20) j0--;
+          const dd = dists[j1] - dists[j0];
+          const dt = times[j1] - times[j0];
+          if (dd >= 8 && dt >= 1) {
+            const secPerKm = dt / (dd / 1000);
+            rawPace[i] = Math.max(minPace, Math.min(maxPace, secPerKm));
+          }
+        }
+        // Fill any gaps with neighbors
+        for (let i = 1; i < N; i++) if (rawPace[i] == null) rawPace[i] = rawPace[i - 1];
+        for (let i = N - 2; i >= 0; i--) if (rawPace[i] == null) rawPace[i] = rawPace[i + 1];
+        if (rawPace.some((v) => v != null)) {
+          paceSecArr = movingAvg(rawPace, 5);
+          speedKmhArr = paceSecArr.map((s) => (s && s > 0 ? 3600 / s : 0));
+        }
+      }
+
+      let gradeArr = null;
+      if (eles && dists && dists[N - 1] > 30) {
+        const rawGrade = new Array(N).fill(0);
+        for (let i = 0; i < N; i++) {
+          let j0 = i, j1 = i;
+          while (j1 < N - 1 && (dists[j1] - dists[j0]) < 45) j1++;
+          while (j0 > 0 && (dists[j1] - dists[j0]) < 45) j0--;
+          const dd = dists[j1] - dists[j0];
+          if (dd >= 10) {
+            const g = ((eles[j1] - eles[j0]) / dd) * 100;
+            rawGrade[i] = Math.max(-25, Math.min(25, g));
+          }
+        }
+        gradeArr = movingAvg(rawGrade, 5);
+      }
+
+      // 4. WGS-84 -> GCJ-02 Coordinate Conversion
+      const PI = Math.PI, A = 6378245.0, EE = 0.00669342162296594323;
       function outOfChina(lat, lng) {
         return lng < 72.004 || lng > 137.8347 || lat < 0.8293 || lat > 55.8271;
       }
-
-      function transformLat(x, y) {
-        let ret = -100.0 + 2.0 * x + 3.0 * y + 0.2 * y * y + 0.1 * x * y + 0.2 * Math.sqrt(Math.abs(x));
-        ret += ((20.0 * Math.sin(6.0 * x * PI) + 20.0 * Math.sin(2.0 * x * PI)) * 2.0) / 3.0;
-        ret += ((20.0 * Math.sin(y * PI) + 40.0 * Math.sin((y / 3.0) * PI)) * 2.0) / 3.0;
-        ret += ((160.0 * Math.sin((y / 12.0) * PI) + 320 * Math.sin((y * PI) / 30.0)) * 2.0) / 3.0;
-        return ret;
+      function tLat(x, y) {
+        let r = -100 + 2 * x + 3 * y + 0.2 * y * y + 0.1 * x * y + 0.2 * Math.sqrt(Math.abs(x));
+        r += ((20 * Math.sin(6 * x * PI) + 20 * Math.sin(2 * x * PI)) * 2) / 3;
+        r += ((20 * Math.sin(y * PI) + 40 * Math.sin((y / 3) * PI)) * 2) / 3;
+        r += ((160 * Math.sin((y / 12) * PI) + 320 * Math.sin((y * PI) / 30)) * 2) / 3;
+        return r;
       }
-
-      function transformLng(x, y) {
-        let ret = 300.0 + x + 2.0 * y + 0.1 * x * x + 0.1 * x * y + 0.1 * Math.sqrt(Math.abs(x));
-        ret += ((20.0 * Math.sin(6.0 * x * PI) + 20.0 * Math.sin(2.0 * x * PI)) * 2.0) / 3.0;
-        ret += ((20.0 * Math.sin(x * PI) + 40.0 * Math.sin((x / 3.0) * PI)) * 2.0) / 3.0;
-        ret += ((150.0 * Math.sin((x / 12.0) * PI) + 300.0 * Math.sin((x / 30.0) * PI)) * 2.0) / 3.0;
-        return ret;
+      function tLng(x, y) {
+        let r = 300 + x + 2 * y + 0.1 * x * x + 0.1 * x * y + 0.1 * Math.sqrt(Math.abs(x));
+        r += ((20 * Math.sin(6 * x * PI) + 20 * Math.sin(2 * x * PI)) * 2) / 3;
+        r += ((20 * Math.sin(x * PI) + 40 * Math.sin((x / 3) * PI)) * 2) / 3;
+        r += ((150 * Math.sin((x / 12) * PI) + 300 * Math.sin((x / 30) * PI)) * 2) / 3;
+        return r;
       }
-
       function wgs84ToGcj02(lat, lng) {
         if (outOfChina(lat, lng)) return [lat, lng];
-        let dLat = transformLat(lng - 105.0, lat - 35.0);
-        let dLng = transformLng(lng - 105.0, lat - 35.0);
-        const radLat = (lat / 180.0) * PI;
+        let dLat = tLat(lng - 105, lat - 35);
+        let dLng = tLng(lng - 105, lat - 35);
+        const radLat = (lat / 180) * PI;
         let magic = Math.sin(radLat);
         magic = 1 - EE * magic * magic;
-        const sqrtMagic = Math.sqrt(magic);
-        dLat = (dLat * 180.0) / (((A * (1 - EE)) / (magic * sqrtMagic)) * PI);
-        dLng = (dLng * 180.0) / ((A / sqrtMagic) * Math.cos(radLat) * PI);
+        const sq = Math.sqrt(magic);
+        dLat = (dLat * 180) / (((A * (1 - EE)) / (magic * sq)) * PI);
+        dLng = (dLng * 180) / ((A / sq) * Math.cos(radLat) * PI);
         return [lat + dLat, lng + dLng];
       }
 
-      const data = parseHashData();
-      if (!data || !data.p) {
-        document.getElementById("emptyOverlay").style.display = "flex";
-        return;
+      const wgsPts = lats.map((lat, i) => [lat, lons[i]]);
+      const gcjPts = lats.map((lat, i) => wgs84ToGcj02(lat, lons[i]));
+
+      function escapeHtml(str) {
+        return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+      function fmtPaceSec(sec) {
+        if (!sec || !Number.isFinite(sec)) return "--";
+        const m = Math.floor(sec / 60);
+        const s = Math.round(sec % 60);
+        return s === 60 ? `${m + 1}'00"` : `${m}'${String(s).padStart(2, "0")}"`;
+      }
+      function fmtTimeSec(sec) {
+        if (sec == null || !Number.isFinite(sec)) return "--";
+        const t = Math.max(0, Math.round(sec));
+        const h = Math.floor(t / 3600);
+        const m = Math.floor((t % 3600) / 60);
+        const s = t % 60;
+        return h > 0
+          ? `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`
+          : `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
       }
 
-      const wgsPoints = decodePolyline(data.p);
-      if (!wgsPoints.length) {
-        document.getElementById("emptyOverlay").style.display = "flex";
-        return;
+      // 5. Populate Core Header & Advanced Metrics
+      document.getElementById("actTitle").textContent = d.t || "佳明运动轨迹";
+      if (d.ty) {
+        const b = document.getElementById("actTypeBadge");
+        b.textContent = d.ty;
+        b.style.display = "inline-block";
       }
-      const gcjPoints = wgsPoints.map(([lat, lng]) => wgs84ToGcj02(lat, lng));
-
-      const isCycling = typeof data.tk === "string" && data.tk.includes("bik") || (typeof data.tk === "string" && data.tk.includes("cycl"));
-
-      // 5. Populate core header & 4 key metrics
-      document.getElementById("actTitle").textContent = data.t || "佳明运动轨迹";
-      if (data.ty) {
-        const badge = document.getElementById("actTypeBadge");
-        badge.textContent = data.ty;
-        badge.style.display = "inline-block";
-      }
-      document.getElementById("actDate").textContent = data.dt || "";
-      document.getElementById("mDist").textContent = data.d || "--";
-      document.getElementById("mDur").textContent = data.dur || "--";
-      document.getElementById("mPace").textContent = data.ap || "--";
+      document.getElementById("actDate").textContent = d.dt || "";
+      document.getElementById("mDist").textContent = d.d || `${(dists[N - 1] / 1000).toFixed(2)} km`;
+      document.getElementById("mDur").textContent = d.dur || (times ? fmtTimeSec(times[N - 1]) : "--");
+      document.getElementById("mPace").textContent = d.ap || "--";
       document.getElementById("mPaceLbl").textContent = isCycling ? "平均速度" : "平均配速";
-      document.getElementById("mHr").textContent =
-        typeof data.hr === "number" ? `${data.hr} bpm` : (data.hr || "--");
+      const avgHrScalar = d.ahr != null ? d.ahr : (typeof d.hr === "number" ? d.hr : null);
+      document.getElementById("mHr").textContent = avgHrScalar != null ? `${avgHrScalar} bpm` : "--";
 
-      // 6. Populate advanced 3-column metrics (only render present fields)
       const advItems = [];
-      if (data.bp) advItems.push({ l: isCycling ? "最高速度" : "最佳配速", v: data.bp });
-      if (data.mhr) advItems.push({ l: "最高心率", v: `${data.mhr} bpm` });
-      if (data.cal) advItems.push({ l: "消耗热量", v: `${Number(data.cal).toLocaleString()} kcal` });
-      if (data.eg != null || data.el != null) {
-        const eg = data.eg != null ? `+${data.eg}` : "+0";
-        const el = data.el != null ? `/-${data.el}` : "";
-        advItems.push({ l: "爬升 / 下降", v: `${eg}${el}m` });
+      if (d.bp) advItems.push({ l: isCycling ? "最高速度" : "最佳配速", v: d.bp });
+      if (d.mhr) advItems.push({ l: "最高心率", v: `${d.mhr} bpm` });
+      if (d.cal) advItems.push({ l: "消耗热量", v: `${Number(d.cal).toLocaleString()} kcal` });
+      const elevDown = d.ed != null ? d.ed : (typeof d.el === "number" ? d.el : null);
+      if (d.eg != null || elevDown != null) {
+        advItems.push({ l: "爬升 / 下降", v: `+${d.eg ?? 0}/-${elevDown ?? 0}m` });
       }
-      if (data.cad) advItems.push({ l: isCycling ? "平均踏频" : "平均步频", v: data.cad });
-      if (data.te != null) advItems.push({ l: "有氧训练效果", v: `${Number(data.te).toFixed(1)}` });
+      if (d.cad) advItems.push({ l: isCycling ? "平均踏频" : "平均步频", v: d.cad });
+      if (d.te != null) advItems.push({ l: "有氧训练效果", v: `${Number(d.te).toFixed(1)}` });
 
-      const hasAdv = advItems.length > 0;
-      if (hasAdv) {
-        const advGrid = document.getElementById("advGrid");
-        advGrid.innerHTML = advItems
-          .map(
-            (item) =>
-              `<div class="adv-cell"><div class="adv-val">${escapeHtml(item.v)}</div><div class="adv-lbl">${escapeHtml(item.l)}</div></div>`
-          )
+      if (advItems.length) {
+        document.getElementById("advGrid").innerHTML = advItems
+          .map((x) => `<div class="adv-cell"><div class="adv-val">${escapeHtml(x.v)}</div><div class="adv-lbl">${escapeHtml(x.l)}</div></div>`)
           .join("");
         document.getElementById("secAdv").style.display = "block";
       }
 
-      // 7. Native SVG Trend Charts (Elevation & Heart Rate)
-      const hasElev = Array.isArray(data.elc) && data.elc.length >= 3;
-      const hasHrCurve = Array.isArray(data.hrc) && data.hrc.length >= 3;
-
-      function renderSvgChart(series, options) {
-        const svg = document.getElementById("trendSvg");
-        const W = 340;
-        const H = 128;
-        const padL = 8;
-        const padR = 8;
-        const padT = 14;
-        const padB = 14;
-
-        const minV = Math.min(...series);
-        const maxV = Math.max(...series);
-        const avgV = Math.round(series.reduce((a, b) => a + b, 0) / series.length);
-        const span = maxV - minV || 1;
-
-        document.getElementById("chartStats").innerHTML =
-          `<span>最高 <b>${maxV}${options.unit}</b></span>` +
-          `<span>平均 <b>${avgV}${options.unit}</b></span>` +
-          `<span>最低 <b>${minV}${options.unit}</b></span>`;
-
-        const coords = series.map((v, i) => {
-          const x = padL + (i / (series.length - 1)) * (W - padL - padR);
-          const y = H - padB - ((v - minV) / span) * (H - padT - padB);
-          return [x, y];
-        });
-
-        const linePts = coords.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
-        const areaPts =
-          `M ${coords[0][0].toFixed(1)},${H - padB} ` +
-          coords.map(([x, y]) => `L ${x.toFixed(1)},${y.toFixed(1)}`).join(" ") +
-          ` L ${coords[coords.length - 1][0].toFixed(1)},${H - padB} Z`;
-
-        const avgY = H - padB - ((avgV - minV) / span) * (H - padT - padB);
-        const gradId = `grad_${options.id}`;
-
-        svg.innerHTML = `
-          <defs>
-            <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="${options.color}" stop-opacity="0.38" />
-              <stop offset="100%" stop-color="${options.color}" stop-opacity="0.02" />
-            </linearGradient>
-          </defs>
-          <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="currentColor" stroke-opacity="0.12" stroke-dasharray="3,3" />
-          <line x1="${padL}" y1="${(padT + H - padB) / 2}" x2="${W - padR}" y2="${(padT + H - padB) / 2}" stroke="currentColor" stroke-opacity="0.12" stroke-dasharray="3,3" />
-          <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="currentColor" stroke-opacity="0.18" />
-          <line x1="${padL}" y1="${avgY.toFixed(1)}" x2="${W - padR}" y2="${avgY.toFixed(1)}" stroke="${options.color}" stroke-opacity="0.55" stroke-dasharray="4,3" stroke-width="1" />
-          <path d="${areaPts}" fill="url(#${gradId})" />
-          <polyline points="${linePts}" fill="none" stroke="${options.color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-        `;
+      // 6. Color Scales for Heatmap Route Segments
+      function lerpColor(c1, c2, t) {
+        const k = Math.max(0, Math.min(1, t));
+        const r = Math.round(c1[0] + (c2[0] - c1[0]) * k);
+        const g = Math.round(c1[1] + (c2[1] - c1[1]) * k);
+        const b = Math.round(c1[2] + (c2[2] - c1[2]) * k);
+        return `rgb(${r},${g},${b})`;
       }
 
-      if (hasElev || hasHrCurve) {
-        document.getElementById("secChart").style.display = "block";
-        const tabsEl = document.getElementById("chartTabs");
-        const configs = [];
-        if (hasElev) configs.push({ id: "elev", label: "⛰️ 海拔", series: data.elc, unit: "m", color: "#10b981" });
-        if (hasHrCurve) configs.push({ id: "hr", label: "❤️ 心率", series: data.hrc, unit: " bpm", color: "#ef4444" });
-
-        configs.forEach((cfg, idx) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "chart-tab" + (idx === 0 ? " active" : "");
-          btn.textContent = cfg.label;
-          btn.addEventListener("click", (ev) => {
-            ev.stopPropagation();
-            tabsEl.querySelectorAll(".chart-tab").forEach((b) => b.classList.remove("active"));
-            btn.classList.add("active");
-            renderSvgChart(cfg.series, cfg);
-          });
-          tabsEl.appendChild(btn);
-        });
-        renderSvgChart(configs[0].series, configs[0]);
+      function percentile(arr, p) {
+        const s = arr.filter((v) => v != null && Number.isFinite(v)).sort((a, b) => a - b);
+        if (!s.length) return 0;
+        return s[Math.min(s.length - 1, Math.max(0, Math.floor((s.length - 1) * p)))];
       }
 
-      // 8. Splits horizontal bar list
-      function fmtPaceSec(sec) {
-        const m = Math.floor(sec / 60);
-        const s = Math.round(sec % 60);
-        return `${m}'${String(s).padStart(2, "0")}"`;
+      const paceP10 = paceSecArr ? percentile(paceSecArr, 0.10) : 240;
+      const paceP90 = paceSecArr ? percentile(paceSecArr, 0.90) : 480;
+      const maxHrRef = d.mhr ? Math.max(185, Number(d.mhr) * 1.03) : 192;
+
+      function getSegmentColor(i, colorMode, mapMode) {
+        if (colorMode === "classic") {
+          if (mapMode === "sat") return "#fb923c";
+          if (mapMode === "dark") return "#22d3ee";
+          return "#2563eb";
+        }
+        if (colorMode === "pace" && paceSecArr) {
+          const v = paceSecArr[i];
+          const t = (v - paceP10) / Math.max(1, paceP90 - paceP10); // 0=fast, 1=slow
+          if (t < 0.5) return lerpColor([16, 185, 129], [250, 204, 21], t * 2);
+          return lerpColor([250, 204, 21], [239, 68, 68], (t - 0.5) * 2);
+        }
+        if (colorMode === "hr" && hrs) {
+          const pct = hrs[i] / maxHrRef;
+          if (pct < 0.60) return "#94a3b8"; // Z1 Gray
+          if (pct < 0.70) return "#3b82f6"; // Z2 Blue
+          if (pct < 0.80) return "#22c55e"; // Z3 Green
+          if (pct < 0.90) return "#f97316"; // Z4 Orange
+          return "#ef4444";                 // Z5 Red
+        }
+        if (colorMode === "grade" && gradeArr) {
+          const g = gradeArr[i]; // %
+          if (g <= -2.0) return "#06b6d4";
+          if (g < 1.5) return lerpColor([56, 189, 248], [34, 197, 94], (g + 2.0) / 3.5);
+          return lerpColor([34, 197, 94], [239, 68, 68], Math.min(1, (g - 1.5) / 6.5));
+        }
+        return "#3b82f6";
       }
 
-      const hasSplits = Array.isArray(data.sp) && data.sp.length >= 2;
-      if (hasSplits) {
-        document.getElementById("secSplits").style.display = "block";
-        const unit = data.su || "km";
-        document.getElementById("splitsTitle").textContent =
-          unit === "km" ? "⏱️ 每公里配速 (Splits)" : `⏱️ 分段配速 (${unit}/段)`;
+      // Disable unavailable color buttons cleanly
+      if (!paceSecArr) document.getElementById("btnColPace").style.display = "none";
+      if (!hrs) document.getElementById("btnColHr").style.display = "none";
+      if (!gradeArr) document.getElementById("btnColGrade").style.display = "none";
 
-        const fastest = Math.min(...data.sp);
-        const slowest = Math.max(...data.sp);
-        const range = slowest - fastest || 1;
-
-        const listEl = document.getElementById("splitsList");
-        listEl.innerHTML = data.sp
-          .map((sec, idx) => {
-            const isFast = sec === fastest;
-            // Faster pace -> fuller bar (between 35% and 100%)
-            const pct = slowest === fastest ? 85 : Math.round(38 + ((slowest - sec) / range) * 62);
-            const lbl = unit === "km" ? `${idx + 1} km` : `第 ${idx + 1} 段`;
-            const valText = isCycling
-              ? `${(3600 / sec).toFixed(1)} km/h`
-              : `${fmtPaceSec(sec)}/km`;
-            return `
-              <div class="split-row ${isFast ? "fastest" : ""}">
-                <div class="split-lbl">${lbl}</div>
-                <div class="split-track"><div class="split-bar" style="width:${pct}%"></div></div>
-                <div class="split-val">${isFast ? "⚡ " : ""}${valText}</div>
-              </div>
-            `;
-          })
-          .join("");
-      }
-
-      // Hide expand hint if no extra modules exist
-      const hasAnyExtra = hasAdv || hasElev || hasHrCurve || hasSplits;
-      const drawer = document.getElementById("drawer");
-      const expandHint = document.getElementById("expandHint");
-      if (!hasAnyExtra) {
-        expandHint.textContent = "基础轨迹视图";
-      } else {
-        document.getElementById("drawerHead").addEventListener("click", () => {
-          const expanded = drawer.classList.toggle("expanded");
-          expandHint.textContent = expanded ? "点击收起，查看完整地图 ⌄" : "点击展开更多数据与图表 ⌃";
-        });
-      }
-
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-      }
-
-      // 9. Leaflet Map Setup (3 layers: AMap Street, AMap Satellite+Labels, Dark Minimal)
+      // 7. Leaflet Map + 4 Basemaps + Canvas 60fps Renderer + KM Markers + Playback
       const mapEl = document.getElementById("map");
+      const canvasRenderer = L.canvas({ padding: 0.5 });
       const map = L.map("map", {
         zoomControl: false,
         attributionControl: true,
+        renderer: canvasRenderer,
         preferCanvas: true,
       });
 
@@ -933,116 +1134,793 @@
         "https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}",
         { subdomains: ["1", "2", "3", "4"], maxZoom: 18, minZoom: 3, attribution: "&copy; 高德地图" }
       );
-
-      const amapSatImg = L.tileLayer(
-        "https://webst0{s}.is.autonavi.com/appmaptile?style=6&x={x}&y={y}&z={z}",
-        { subdomains: ["1", "2", "3", "4"], maxZoom: 18, minZoom: 3, attribution: "&copy; 高德卫星" }
+      const amapSatGroup = L.layerGroup([
+        L.tileLayer("https://webst0{s}.is.autonavi.com/appmaptile?style=6&x={x}&y={y}&z={z}", {
+          subdomains: ["1", "2", "3", "4"], maxZoom: 18, minZoom: 3, attribution: "&copy; 高德卫星",
+        }),
+        L.tileLayer("https://webst0{s}.is.autonavi.com/appmaptile?style=8&x={x}&y={y}&z={z}", {
+          subdomains: ["1", "2", "3", "4"], maxZoom: 18, minZoom: 3,
+        }),
+      ]);
+      const topoLayer = L.tileLayer(
+        "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
+        { subdomains: ["a", "b", "c"], maxZoom: 17, minZoom: 3, attribution: "&copy; OpenTopoMap" }
       );
 
-      const amapSatLabels = L.tileLayer(
-        "https://webst0{s}.is.autonavi.com/appmaptile?style=8&x={x}&y={y}&z={z}",
-        { subdomains: ["1", "2", "3", "4"], maxZoom: 18, minZoom: 3 }
-      );
+      let currentMapMode = "amap"; // amap | sat | topo | dark
+      let currentColorMode = "classic"; // classic | pace | hr | grade
+      let showKmMarkers = true;
+      let activeTileLayer = null;
 
-      const amapSatGroup = L.layerGroup([amapSatImg, amapSatLabels]);
-      const routeGroup = L.layerGroup().addTo(map);
-      let activeLayer = null;
-      let activeBounds = null;
-      let currentMode = "amap";
+      const routeLayer = L.layerGroup().addTo(map);
+      const kmLayer = L.layerGroup().addTo(map);
+      const highlightLayer = L.layerGroup().addTo(map);
+      const playbackTailLayer = L.layerGroup().addTo(map);
+      const markerLayer = L.layerGroup().addTo(map);
 
-      function fitTrack() {
-        if (!activeBounds) return;
-        const bottomPad = drawer.classList.contains("expanded") ? 360 : 210;
-        map.fitBounds(activeBounds, {
-          paddingTopLeft: [28, 86],
-          paddingBottomRight: [28, bottomPad],
+      let activePts = gcjPts;
+      let activeBounds = L.latLngBounds(activePts);
+      let selectedIndex = null;
+      let highlightedSplitRange = null; // [startIdx, endIdx] or null
+
+      const pulseIcon = L.divIcon({
+        className: "",
+        html: '<div class="pulse-locator"><div class="pulse-ring"></div><div class="pulse-core"></div></div>',
+        iconSize: [22, 22],
+        iconAnchor: [11, 11],
+      });
+      let locatorMarker = null;
+
+      function getCoordsForMapMode(mode) {
+        return (mode === "amap" || mode === "sat") ? gcjPts : wgsPts;
+      }
+
+      function computeKmPoints(pts) {
+        const res = [];
+        const totalM = dists[N - 1] || 0;
+        if (totalM < 1000) return res;
+        // For very long rides (>35km), still show every 1km? Keep crisp: every 1km up to 30km, every 5km above 30km
+        const stepM = totalM > 35000 ? 5000 : 1000;
+        let nextM = stepM;
+        for (let i = 1; i < N && nextM < totalM - 120; i++) {
+          while (dists[i] >= nextM && nextM < totalM - 120) {
+            const seg = dists[i] - dists[i - 1];
+            const ratio = seg > 0 ? (nextM - dists[i - 1]) / seg : 0;
+            const lat = pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * ratio;
+            const lon = pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * ratio;
+            res.push({ km: Math.round(nextM / 1000), pt: [lat, lon] });
+            nextM += stepM;
+          }
+        }
+        return res;
+      }
+
+      function renderKmMarkers() {
+        kmLayer.clearLayers();
+        if (!showKmMarkers) return;
+        const kms = computeKmPoints(activePts);
+        for (const item of kms) {
+          const icon = L.divIcon({
+            className: "",
+            html: `<div class="km-badge">${item.km}</div>`,
+            iconSize: [20, 20],
+            iconAnchor: [10, 10],
+          });
+          L.marker(item.pt, { icon, interactive: false }).addTo(kmLayer);
+        }
+      }
+
+      function updateColorLegend() {
+        const el = document.getElementById("colorLegend");
+        const left = document.getElementById("legLeft");
+        const right = document.getElementById("legRight");
+        const bar = document.getElementById("legBar");
+        if (currentColorMode === "classic") {
+          el.style.display = "none";
+          return;
+        }
+        el.style.display = "inline-flex";
+        if (currentColorMode === "pace") {
+          left.textContent = "快";
+          right.textContent = "慢";
+          bar.style.background = "linear-gradient(90deg, #10b981, #facc15, #ef4444)";
+        } else if (currentColorMode === "hr") {
+          left.textContent = "Z1";
+          right.textContent = "Z5";
+          bar.style.background = "linear-gradient(90deg, #94a3b8, #3b82f6, #22c55e, #f97316, #ef4444)";
+        } else if (currentColorMode === "grade") {
+          left.textContent = "下坡";
+          right.textContent = "爬坡";
+          bar.style.background = "linear-gradient(90deg, #06b6d4, #22c55e, #f97316, #ef4444)";
+        }
+      }
+
+      function renderRoute() {
+        routeLayer.clearLayers();
+        markerLayer.clearLayers();
+
+        // Subtle outer casing for contrast
+        L.polyline(activePts, {
+          renderer: canvasRenderer,
+          color: currentMapMode === "dark" ? "#38bdf8" : "#0f172a",
+          weight: currentMapMode === "dark" ? 10 : 7,
+          opacity: currentMapMode === "dark" ? 0.16 : 0.28,
+          lineCap: "round",
+          lineJoin: "round",
+          interactive: false,
+        }).addTo(routeLayer);
+
+        if (currentColorMode === "classic") {
+          L.polyline(activePts, {
+            renderer: canvasRenderer,
+            color: getSegmentColor(0, "classic", currentMapMode),
+            weight: 4.2,
+            opacity: 0.96,
+            lineCap: "round",
+            lineJoin: "round",
+            interactive: false,
+          }).addTo(routeLayer);
+        } else {
+          // 60fps Canvas segmented colored polyline
+          for (let i = 0; i < N - 1; i++) {
+            L.polyline([activePts[i], activePts[i + 1]], {
+              renderer: canvasRenderer,
+              color: getSegmentColor(i, currentColorMode, currentMapMode),
+              weight: 4.5,
+              opacity: 0.96,
+              lineCap: "round",
+              lineJoin: "round",
+              interactive: false,
+            }).addTo(routeLayer);
+          }
+        }
+
+        // Start & End markers
+        L.circleMarker(activePts[0], {
+          radius: 7, color: "#ffffff", weight: 2.5, fillColor: "#22c55e", fillOpacity: 1,
+        }).bindTooltip("起点", { direction: "top", offset: [0, -6] }).addTo(markerLayer);
+
+        L.circleMarker(activePts[N - 1], {
+          radius: 7, color: "#ffffff", weight: 2.5, fillColor: "#ef4444", fillOpacity: 1,
+        }).bindTooltip("终点", { direction: "top", offset: [0, -6] }).addTo(markerLayer);
+
+        if (selectedIndex != null) {
+          locatorMarker = L.marker(activePts[selectedIndex], { icon: pulseIcon, zIndexOffset: 900 }).addTo(markerLayer);
+        } else {
+          locatorMarker = null;
+        }
+
+        renderKmMarkers();
+        renderSplitHighlight();
+        updateColorLegend();
+      }
+
+      function renderSplitHighlight() {
+        highlightLayer.clearLayers();
+        if (!highlightedSplitRange) return;
+        const [sIdx, eIdx] = highlightedSplitRange;
+        const segPts = activePts.slice(sIdx, Math.min(N, eIdx + 1));
+        if (segPts.length < 2) return;
+        L.polyline(segPts, {
+          renderer: canvasRenderer,
+          color: "#ffffff",
+          weight: 9,
+          opacity: 0.85,
+          lineCap: "round",
+          lineJoin: "round",
+          interactive: false,
+        }).addTo(highlightLayer);
+        L.polyline(segPts, {
+          renderer: canvasRenderer,
+          color: "#f43f5e",
+          weight: 5,
+          opacity: 1,
+          lineCap: "round",
+          lineJoin: "round",
+          interactive: false,
+        }).addTo(highlightLayer);
+      }
+
+      const drawer = document.getElementById("drawer");
+      function fitBoundsClean(bounds) {
+        const bottomPad = drawer.classList.contains("expanded") ? Math.round(window.innerHeight * 0.56) : 205;
+        map.fitBounds(bounds, {
+          paddingTopLeft: [26, 98],
+          paddingBottomRight: [26, bottomPad],
           maxZoom: 17,
           animate: true,
         });
       }
 
-      function setMapMode(mode) {
-        currentMode = mode;
-        routeGroup.clearLayers();
-        if (activeLayer && map.hasLayer(activeLayer)) {
-          map.removeLayer(activeLayer);
-          activeLayer = null;
+      function setBasemap(mode, shouldFit = false) {
+        currentMapMode = mode;
+        if (activeTileLayer && map.hasLayer(activeTileLayer)) {
+          map.removeLayer(activeTileLayer);
+          activeTileLayer = null;
         }
-
-        const pts = mode === "dark" ? wgsPoints : gcjPoints;
-        const startPt = pts[0];
-        const endPt = pts[pts.length - 1];
-
         if (mode === "amap") {
           mapEl.classList.remove("dark-canvas");
-          activeLayer = amapStreet.addTo(map);
-          L.polyline(pts, { color: "#1e3a8a", weight: 7, opacity: 0.30, lineCap: "round", lineJoin: "round" }).addTo(routeGroup);
-          L.polyline(pts, { color: "#2563eb", weight: 4.2, opacity: 0.96, lineCap: "round", lineJoin: "round" }).addTo(routeGroup);
+          activeTileLayer = amapStreet.addTo(map);
         } else if (mode === "sat") {
           mapEl.classList.remove("dark-canvas");
-          activeLayer = amapSatGroup.addTo(map);
-          L.polyline(pts, { color: "#000000", weight: 7.5, opacity: 0.45, lineCap: "round", lineJoin: "round" }).addTo(routeGroup);
-          L.polyline(pts, { color: "#fb923c", weight: 4.2, opacity: 0.98, lineCap: "round", lineJoin: "round" }).addTo(routeGroup);
+          activeTileLayer = amapSatGroup.addTo(map);
+        } else if (mode === "topo") {
+          mapEl.classList.remove("dark-canvas");
+          activeTileLayer = topoLayer.addTo(map);
         } else {
           mapEl.classList.add("dark-canvas");
-          L.polyline(pts, { color: "#38bdf8", weight: 11, opacity: 0.22, lineCap: "round", lineJoin: "round" }).addTo(routeGroup);
-          L.polyline(pts, { color: "#22d3ee", weight: 3.8, opacity: 0.98, lineCap: "round", lineJoin: "round" }).addTo(routeGroup);
+        }
+        activePts = getCoordsForMapMode(mode);
+        activeBounds = L.latLngBounds(activePts);
+        renderRoute();
+        if (shouldFit) fitBoundsClean(activeBounds);
+      }
+
+      // 8. Sync Engine: Focus Index <-> Map Locator <-> HUD <-> Canvas Chart
+      const hudBar = document.getElementById("hudBar");
+
+      function updateHud(idx) {
+        if (idx == null || idx < 0 || idx >= N) return;
+        const parts = [`📍 ${(dists[idx] / 1000).toFixed(2)} km`];
+        if (eles) {
+          const g = gradeArr ? gradeArr[idx] : null;
+          const gTxt = g != null ? ` (${g >= 0 ? "+" : ""}${g.toFixed(1)}%)` : "";
+          parts.push(`⛰️ ${eles[idx].toFixed(1)}m${gTxt}`);
+        }
+        if (hrs) {
+          parts.push(`❤️ ${Math.round(hrs[idx])} bpm`);
+        }
+        if (paceSecArr) {
+          const pTxt = isCycling ? `${speedKmhArr[idx].toFixed(1)} km/h` : fmtPaceSec(paceSecArr[idx]);
+          parts.push(`⚡ ${pTxt}`);
+        }
+        if (times) {
+          parts.push(`⏱️ ${fmtTimeSec(times[idx])}`);
+        }
+        hudBar.textContent = parts.join(" | ");
+      }
+
+      function focusPoint(idx, { panIfOutside = true } = {}) {
+        const clamped = Math.max(0, Math.min(N - 1, Math.round(idx)));
+        selectedIndex = clamped;
+        const pt = activePts[clamped];
+
+        if (!locatorMarker) {
+          locatorMarker = L.marker(pt, { icon: pulseIcon, zIndexOffset: 900 }).addTo(markerLayer);
+        } else {
+          locatorMarker.setLatLng(pt);
         }
 
-        L.circleMarker(startPt, {
-          radius: 7,
-          color: "#ffffff",
-          weight: 2.5,
-          fillColor: "#22c55e",
-          fillOpacity: 1,
-        })
-          .bindTooltip("起点", { direction: "top", offset: [0, -6] })
-          .addTo(routeGroup);
+        if (panIfOutside && !map.getBounds().pad(-0.15).contains(pt)) {
+          map.panTo(pt, { animate: true, duration: 0.25 });
+        }
 
-        L.circleMarker(endPt, {
-          radius: 7,
-          color: "#ffffff",
-          weight: 2.5,
-          fillColor: "#ef4444",
-          fillOpacity: 1,
-        })
-          .bindTooltip("终点", { direction: "top", offset: [0, -6] })
-          .addTo(routeGroup);
-
-        activeBounds = L.latLngBounds(pts);
-        fitTrack();
+        updateHud(clamped);
+        redrawChart();
       }
 
-      const btnAmap = document.getElementById("btnAmap");
-      const btnSat = document.getElementById("btnSat");
-      const btnDark = document.getElementById("btnDark");
+      // Reverse link: clicking map snaps to nearest track point
+      map.on("click", (ev) => {
+        stopPlayback();
+        const clickPt = map.latLngToContainerPoint(ev.latlng);
+        let bestIdx = -1;
+        let bestDistSq = Infinity;
+        for (let i = 0; i < N; i++) {
+          const p = map.latLngToContainerPoint(activePts[i]);
+          const dx = p.x - clickPt.x;
+          const dy = p.y - clickPt.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < bestDistSq) {
+            bestDistSq = d2;
+            bestIdx = i;
+          }
+        }
+        if (bestIdx >= 0 && bestDistSq <= 48 * 48) {
+          focusPoint(bestIdx, { panIfOutside: false });
+        }
+      });
 
-      function updateSwitchUI(activeBtn) {
-        [btnAmap, btnSat, btnDark].forEach((b) => b.classList.toggle("active", b === activeBtn));
+      // 9. Interactive High-DPI HTML5 Canvas Chart (4 Tabs: 海拔 / 心率 / 配速 / 综合)
+      const chartCanvas = document.getElementById("chartCanvas");
+      const chartTabsEl = document.getElementById("chartTabs");
+      const chartMetaEl = document.getElementById("chartMeta");
+      const availTabs = [];
+      if (eles) availTabs.push({ id: "elev", label: "海拔" });
+      if (hrs) availTabs.push({ id: "hr", label: "心率" });
+      if (paceSecArr) availTabs.push({ id: "pace", label: isCycling ? "速度" : "配速" });
+      if ((eles ? 1 : 0) + (hrs ? 1 : 0) + (paceSecArr ? 1 : 0) >= 2) {
+        availTabs.push({ id: "combo", label: "综合" });
+      }
+      let activeChartTab = availTabs.length ? availTabs[0].id : null;
+
+      function updateChartMeta() {
+        if (!activeChartTab) return;
+        if (activeChartTab === "elev" && eles) {
+          const mx = Math.max(...eles).toFixed(0);
+          const mn = Math.min(...eles).toFixed(0);
+          const gainTxt = d.eg != null ? ` · 爬升 <b>+${d.eg}m</b>` : "";
+          const lossTxt = elevDown != null ? ` / <b>-${elevDown}m</b>` : "";
+          chartMetaEl.innerHTML = `<span>最高 <b>${mx}m</b></span><span>最低 <b>${mn}m</b>${gainTxt}${lossTxt}</span>`;
+        } else if (activeChartTab === "hr" && hrs) {
+          const avg = Math.round(hrs.reduce((a, b) => a + b, 0) / hrs.length);
+          const mx = Math.round(Math.max(...hrs));
+          chartMetaEl.innerHTML = `<span>平均 <b>${avg} bpm</b></span><span>最高 <b>${mx} bpm</b></span>`;
+        } else if (activeChartTab === "pace" && paceSecArr) {
+          chartMetaEl.innerHTML = `<span>平均 <b>${escapeHtml(d.ap || "--")}</b></span>` +
+            (d.bp ? `<span>${isCycling ? "最高" : "最佳"} <b>${escapeHtml(d.bp)}</b></span>` : "");
+        } else if (activeChartTab === "combo") {
+          const items = [];
+          if (eles) items.push(`<span style="color:#94a3b8">■ 海拔</span>`);
+          if (hrs) items.push(`<span style="color:#ef4444">━ 心率</span>`);
+          if (paceSecArr) items.push(`<span style="color:#3b82f6">━ ${isCycling ? "速度" : "配速"}</span>`);
+          chartMetaEl.innerHTML = items.join("");
+        }
       }
 
-      btnAmap.addEventListener("click", () => {
-        if (currentMode === "amap") return;
-        updateSwitchUI(btnAmap);
-        setMapMode("amap");
+      function redrawChart() {
+        if (!activeChartTab) return;
+        const rect = chartCanvas.getBoundingClientRect();
+        if (rect.width < 10 || rect.height < 10) return;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 3);
+        const W = Math.round(rect.width);
+        const H = Math.round(rect.height);
+        if (chartCanvas.width !== Math.round(W * dpr) || chartCanvas.height !== Math.round(H * dpr)) {
+          chartCanvas.width = Math.round(W * dpr);
+          chartCanvas.height = Math.round(H * dpr);
+        }
+
+        const ctx = chartCanvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, W, H);
+
+        const padL = 10, padR = 10, padT = 14, padB = 20;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const isLight = document.body.classList.contains("theme-light");
+        const gridColor = isLight ? "rgba(15,23,42,0.09)" : "rgba(255,255,255,0.10)";
+        const axisTextColor = isLight ? "#64748b" : "#94a3b8";
+
+        const maxDist = Math.max(1, dists[N - 1]);
+        const xOf = (i) => padL + (dists[i] / maxDist) * plotW;
+
+        // Horizontal gridlines
+        ctx.strokeStyle = gridColor;
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        for (let k = 0; k <= 3; k++) {
+          const y = padT + (plotH * k) / 3;
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(W - padR, y);
+          ctx.stroke();
+        }
+        ctx.setLineDash([]);
+
+        // Highlighted split vertical band
+        if (highlightedSplitRange) {
+          const x0 = xOf(highlightedSplitRange[0]);
+          const x1 = xOf(highlightedSplitRange[1]);
+          ctx.fillStyle = "rgba(244, 63, 94, 0.16)";
+          ctx.fillRect(x0, padT, Math.max(2, x1 - x0), plotH);
+        }
+
+        function drawCurve(series, { color, fillTop, fillBottom, invert = false, lineWidth = 2, customMin = null, customMax = null }) {
+          let mn = customMin != null ? customMin : Math.min(...series);
+          let mx = customMax != null ? customMax : Math.max(...series);
+          if (mx - mn < 1e-6) { mn -= 1; mx += 1; }
+          const yOfVal = (v) => {
+            const norm = (v - mn) / (mx - mn);
+            return invert ? (padT + norm * plotH) : (padT + (1 - norm) * plotH);
+          };
+
+          if (fillTop) {
+            const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+            grad.addColorStop(0, fillTop);
+            grad.addColorStop(1, fillBottom || "rgba(0,0,0,0)");
+            ctx.beginPath();
+            ctx.moveTo(xOf(0), padT + plotH);
+            for (let i = 0; i < N; i++) ctx.lineTo(xOf(i), yOfVal(series[i]));
+            ctx.lineTo(xOf(N - 1), padT + plotH);
+            ctx.closePath();
+            ctx.fillStyle = grad;
+            ctx.fill();
+          }
+
+          ctx.beginPath();
+          for (let i = 0; i < N; i++) {
+            const x = xOf(i), y = yOfVal(series[i]);
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = color;
+          ctx.lineWidth = lineWidth;
+          ctx.lineJoin = "round";
+          ctx.lineCap = "round";
+          ctx.stroke();
+
+          return yOfVal;
+        }
+
+        const dotRenderers = [];
+
+        if (activeChartTab === "elev" && eles) {
+          const yFn = drawCurve(eles, {
+            color: "#10b981",
+            fillTop: "rgba(16, 185, 129, 0.36)",
+            fillBottom: "rgba(16, 185, 129, 0.02)",
+          });
+          dotRenderers.push({ color: "#10b981", y: (i) => yFn(eles[i]) });
+        } else if (activeChartTab === "hr" && hrs) {
+          // Subtle HR zone reference lines (Z2/Z3/Z4)
+          const hrMn = Math.min(...hrs) - 5;
+          const hrMx = Math.max(...hrs) + 5;
+          const zLines = [0.70, 0.80, 0.90].map((z) => z * maxHrRef);
+          ctx.strokeStyle = "rgba(239, 68, 68, 0.16)";
+          ctx.lineWidth = 1;
+          for (const zv of zLines) {
+            if (zv > hrMn && zv < hrMx) {
+              const zy = padT + (1 - (zv - hrMn) / (hrMx - hrMn)) * plotH;
+              ctx.beginPath();
+              ctx.moveTo(padL, zy);
+              ctx.lineTo(W - padR, zy);
+              ctx.stroke();
+            }
+          }
+          const yFn = drawCurve(hrs, {
+            color: "#ef4444",
+            fillTop: "rgba(239, 68, 68, 0.28)",
+            fillBottom: "rgba(239, 68, 68, 0.02)",
+            customMin: hrMn,
+            customMax: hrMx,
+          });
+          dotRenderers.push({ color: "#ef4444", y: (i) => yFn(hrs[i]) });
+        } else if (activeChartTab === "pace" && paceSecArr) {
+          if (isCycling) {
+            const yFn = drawCurve(speedKmhArr, {
+              color: "#3b82f6",
+              fillTop: "rgba(59, 130, 246, 0.30)",
+              fillBottom: "rgba(59, 130, 246, 0.02)",
+            });
+            dotRenderers.push({ color: "#3b82f6", y: (i) => yFn(speedKmhArr[i]) });
+          } else {
+            // Invert Y so faster (smaller sec/km) is higher!
+            const pMin = Math.max(110, percentile(paceSecArr, 0.02) - 10);
+            const pMax = percentile(paceSecArr, 0.98) + 15;
+            const yFn = drawCurve(paceSecArr, {
+              color: "#3b82f6",
+              fillTop: "rgba(59, 130, 246, 0.30)",
+              fillBottom: "rgba(59, 130, 246, 0.02)",
+              invert: true,
+              customMin: pMin,
+              customMax: pMax,
+            });
+            dotRenderers.push({ color: "#3b82f6", y: (i) => yFn(paceSecArr[i]) });
+          }
+        } else if (activeChartTab === "combo") {
+          if (eles) {
+            drawCurve(eles, {
+              color: "rgba(148, 163, 184, 0.55)",
+              fillTop: "rgba(148, 163, 184, 0.26)",
+              fillBottom: "rgba(148, 163, 184, 0.02)",
+              lineWidth: 1.2,
+            });
+          }
+          if (paceSecArr) {
+            const series = isCycling ? speedKmhArr : paceSecArr;
+            const yFn = drawCurve(series, {
+              color: "#3b82f6",
+              invert: !isCycling,
+              lineWidth: 1.8,
+            });
+            dotRenderers.push({ color: "#3b82f6", y: (i) => yFn(series[i]) });
+          }
+          if (hrs) {
+            const yFn = drawCurve(hrs, {
+              color: "#ef4444",
+              lineWidth: 1.8,
+            });
+            dotRenderers.push({ color: "#ef4444", y: (i) => yFn(hrs[i]) });
+          }
+        }
+
+        // X-axis distance labels (0, mid, end)
+        ctx.fillStyle = axisTextColor;
+        ctx.font = "10px -apple-system, sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText("0 km", padL, H - 5);
+        ctx.textAlign = "center";
+        ctx.fillText(`${(maxDist / 2000).toFixed(1)} km`, padL + plotW / 2, H - 5);
+        ctx.textAlign = "right";
+        ctx.fillText(`${(maxDist / 1000).toFixed(2)} km`, W - padR, H - 5);
+
+        // Active vertical crosshair + glowing point(s)
+        if (selectedIndex != null) {
+          const cx = xOf(selectedIndex);
+          ctx.strokeStyle = isLight ? "rgba(15, 23, 42, 0.55)" : "rgba(248, 250, 252, 0.72)";
+          ctx.lineWidth = 1.2;
+          ctx.setLineDash([3, 2]);
+          ctx.beginPath();
+          ctx.moveTo(cx, padT - 4);
+          ctx.lineTo(cx, padT + plotH);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          for (const dr of dotRenderers) {
+            const cy = Math.max(padT, Math.min(padT + plotH, dr.y(selectedIndex)));
+            ctx.beginPath();
+            ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+            ctx.fillStyle = dr.color;
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = "#ffffff";
+            ctx.stroke();
+          }
+        }
+      }
+
+      function indexFromCanvasX(clientX) {
+        const rect = chartCanvas.getBoundingClientRect();
+        const padL = 10, padR = 10;
+        const rel = Math.max(0, Math.min(1, (clientX - rect.left - padL) / Math.max(1, rect.width - padL - padR)));
+        const targetDist = rel * dists[N - 1];
+        // Binary search nearest dists index
+        let lo = 0, hi = N - 1;
+        while (lo < hi) {
+          const mid = (lo + hi) >> 1;
+          if (dists[mid] < targetDist) lo = mid + 1;
+          else hi = mid;
+        }
+        return lo;
+      }
+
+      if (availTabs.length) {
+        document.getElementById("secChart").style.display = "block";
+        availTabs.forEach((tab, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chart-tab" + (idx === 0 ? " active" : "");
+          btn.textContent = tab.label;
+          btn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            activeChartTab = tab.id;
+            chartTabsEl.querySelectorAll(".chart-tab").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            updateChartMeta();
+            redrawChart();
+          });
+          chartTabsEl.appendChild(btn);
+        });
+        updateChartMeta();
+
+        let scrubbing = false;
+        chartCanvas.addEventListener("pointerdown", (ev) => {
+          ev.stopPropagation();
+          stopPlayback();
+          scrubbing = true;
+          try { chartCanvas.setPointerCapture(ev.pointerId); } catch (_) {}
+          focusPoint(indexFromCanvasX(ev.clientX));
+        });
+        chartCanvas.addEventListener("pointermove", (ev) => {
+          if (!scrubbing && ev.pointerType !== "mouse") return;
+          if (scrubbing || ev.buttons > 0) {
+            focusPoint(indexFromCanvasX(ev.clientX));
+          }
+        });
+        const endScrub = () => { scrubbing = false; };
+        chartCanvas.addEventListener("pointerup", endScrub);
+        chartCanvas.addEventListener("pointercancel", endScrub);
+      }
+
+      // 10. Interactive Splits List (Click Split -> Highlight & Focus Segment on Map + Chart)
+      const hasSplits = Array.isArray(d.sp) && d.sp.length >= 2;
+      let activeSplitIdx = null;
+      if (hasSplits) {
+        document.getElementById("secSplits").style.display = "block";
+        const unit = d.su || "km";
+        const lapDistM = unit === "km" ? 1000 : (parseFloat(unit) ? parseFloat(unit) * 1000 : dists[N - 1] / d.sp.length);
+        document.getElementById("splitsTitle").textContent =
+          unit === "km" ? "⏱️ 每公里分段（点击聚焦地图）" : `⏱️ 分段配速 (${unit}/段 · 点击聚焦)`;
+
+        const fastest = Math.min(...d.sp);
+        const slowest = Math.max(...d.sp);
+        const range = slowest - fastest || 1;
+        const listEl = document.getElementById("splitsList");
+
+        d.sp.forEach((sec, idx) => {
+          const isFast = sec === fastest;
+          const pct = slowest === fastest ? 85 : Math.round(38 + ((slowest - sec) / range) * 62);
+          const lbl = unit === "km" ? `${idx + 1} km` : `第 ${idx + 1} 段`;
+          const valText = isCycling ? `${(3600 / sec).toFixed(1)} km/h` : `${fmtPaceSec(sec)}/km`;
+
+          const row = document.createElement("div");
+          row.className = "split-row" + (isFast ? " fastest" : "");
+          row.innerHTML =
+            `<div class="split-lbl">${lbl}</div>` +
+            `<div class="split-track"><div class="split-bar" style="width:${pct}%"></div></div>` +
+            `<div class="split-val">${isFast ? "⚡ " : ""}${valText}</div>`;
+
+          row.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            stopPlayback();
+            if (activeSplitIdx === idx) {
+              activeSplitIdx = null;
+              highlightedSplitRange = null;
+              row.classList.remove("selected");
+              renderSplitHighlight();
+              redrawChart();
+              fitBoundsClean(activeBounds);
+              return;
+            }
+            activeSplitIdx = idx;
+            listEl.querySelectorAll(".split-row").forEach((el) => el.classList.remove("selected"));
+            row.classList.add("selected");
+
+            const dStart = idx * lapDistM;
+            const dEnd = (idx + 1) * lapDistM;
+            let sIdx = 0;
+            while (sIdx < N - 1 && dists[sIdx] < dStart) sIdx++;
+            let eIdx = sIdx;
+            while (eIdx < N - 1 && dists[eIdx] < dEnd) eIdx++;
+            if (eIdx <= sIdx) eIdx = Math.min(N - 1, sIdx + 1);
+
+            highlightedSplitRange = [sIdx, eIdx];
+            renderSplitHighlight();
+            focusPoint(Math.floor((sIdx + eIdx) / 2), { panIfOutside: false });
+            const segBounds = L.latLngBounds(activePts.slice(sIdx, eIdx + 1));
+            fitBoundsClean(segBounds);
+          });
+
+          listEl.appendChild(row);
+        });
+      }
+
+      // 11. Smooth Playback (▶️ / ⏸️ + 1x / 2x / 4x + Glowing Tail)
+      const btnPlay = document.getElementById("btnPlay");
+      const btnSpeed = document.getElementById("btnSpeed");
+      const speeds = [1, 2, 4];
+      let speedIdx = 0;
+      let playing = false;
+      let playRaf = null;
+      let playProgress = 0; // float index in [0, N-1]
+      let lastFrameTs = 0;
+      let tailPolyline = null;
+
+      function stopPlayback() {
+        playing = false;
+        if (playRaf) cancelAnimationFrame(playRaf);
+        playRaf = null;
+        btnPlay.textContent = "▶️ 回放";
+        btnPlay.classList.remove("active");
+      }
+
+      function playbackStep(ts) {
+        if (!playing) return;
+        if (!lastFrameTs) lastFrameTs = ts;
+        const dtSec = Math.min(0.1, (ts - lastFrameTs) / 1000);
+        lastFrameTs = ts;
+
+        // Complete whole track in ~18s at 1x
+        const ptsPerSec = (N / 18.0) * speeds[speedIdx];
+        playProgress += ptsPerSec * dtSec;
+        if (playProgress >= N - 1) {
+          playProgress = N - 1;
+          focusPoint(N - 1, { panIfOutside: true });
+          if (tailPolyline) tailPolyline.setLatLngs(activePts);
+          stopPlayback();
+          return;
+        }
+
+        const idx = Math.floor(playProgress);
+        focusPoint(idx, { panIfOutside: true });
+        if (!tailPolyline) {
+          tailPolyline = L.polyline(activePts.slice(0, idx + 1), {
+            renderer: canvasRenderer,
+            color: "#38bdf8",
+            weight: 5.2,
+            opacity: 0.92,
+            lineCap: "round",
+            lineJoin: "round",
+            interactive: false,
+          }).addTo(playbackTailLayer);
+        } else {
+          tailPolyline.setLatLngs(activePts.slice(0, idx + 1));
+        }
+
+        playRaf = requestAnimationFrame(playbackStep);
+      }
+
+      btnPlay.addEventListener("click", () => {
+        if (playing) {
+          stopPlayback();
+          return;
+        }
+        if (playProgress >= N - 1 || selectedIndex == null) {
+          playProgress = 0;
+          playbackTailLayer.clearLayers();
+          tailPolyline = null;
+        } else {
+          playProgress = selectedIndex;
+        }
+        playing = true;
+        lastFrameTs = 0;
+        btnPlay.textContent = "⏸️ 暂停";
+        btnPlay.classList.add("active");
+        playRaf = requestAnimationFrame(playbackStep);
       });
 
-      btnSat.addEventListener("click", () => {
-        if (currentMode === "sat") return;
-        updateSwitchUI(btnSat);
-        setMapMode("sat");
+      btnSpeed.addEventListener("click", () => {
+        speedIdx = (speedIdx + 1) % speeds.length;
+        btnSpeed.textContent = `${speeds[speedIdx]}x`;
       });
 
-      btnDark.addEventListener("click", () => {
-        if (currentMode === "dark") return;
-        updateSwitchUI(btnDark);
-        setMapMode("dark");
+      // 12. Drawer Toggle + Toolbar Bindings
+      const expandHint = document.getElementById("expandHint");
+      document.getElementById("drawerHead").addEventListener("click", () => {
+        const expanded = drawer.classList.toggle("expanded");
+        expandHint.textContent = expanded ? "点击收起，查看全屏地图 ⌄" : "点击展开路书分析 · 双向联动图表与分段 ⌃";
+        if (expanded) {
+          setTimeout(() => redrawChart(), 260);
+        }
       });
 
-      document.getElementById("btnRecenter").addEventListener("click", fitTrack);
+      const mapBtns = [
+        [document.getElementById("btnMapAmap"), "amap"],
+        [document.getElementById("btnMapSat"), "sat"],
+        [document.getElementById("btnMapTopo"), "topo"],
+        [document.getElementById("btnMapDark"), "dark"],
+      ];
+      mapBtns.forEach(([btn, mode]) => {
+        btn.addEventListener("click", () => {
+          if (currentMapMode === mode) return;
+          mapBtns.forEach(([b]) => b.classList.remove("active"));
+          btn.classList.add("active");
+          playbackTailLayer.clearLayers();
+          tailPolyline = null;
+          setBasemap(mode, false);
+        });
+      });
 
-      // Default: AMap Street with GCJ-02 correction
-      setMapMode("amap");
+      const colBtns = [
+        [document.getElementById("btnColClassic"), "classic"],
+        [document.getElementById("btnColPace"), "pace"],
+        [document.getElementById("btnColHr"), "hr"],
+        [document.getElementById("btnColGrade"), "grade"],
+      ];
+      colBtns.forEach(([btn, mode]) => {
+        btn.addEventListener("click", () => {
+          if (currentColorMode === mode) return;
+          colBtns.forEach(([b]) => b.classList.remove("active"));
+          btn.classList.add("active");
+          currentColorMode = mode;
+          renderRoute();
+        });
+      });
+
+      const btnKm = document.getElementById("btnKm");
+      btnKm.addEventListener("click", () => {
+        showKmMarkers = !showKmMarkers;
+        btnKm.classList.toggle("toggled", showKmMarkers);
+        renderKmMarkers();
+      });
+
+      document.getElementById("btnRecenter").addEventListener("click", () => {
+        stopPlayback();
+        activeSplitIdx = null;
+        highlightedSplitRange = null;
+        playbackTailLayer.clearLayers();
+        tailPolyline = null;
+        document.querySelectorAll(".split-row.selected").forEach((el) => el.classList.remove("selected"));
+        renderSplitHighlight();
+        redrawChart();
+        fitBoundsClean(activeBounds);
+      });
+
+      window.addEventListener("resize", () => redrawChart());
+
+      // Initial render: AMap street (GCJ-02) + focus start HUD
+      setBasemap("amap", true);
+      updateHud(0);
     })();
   </script>
 </body>

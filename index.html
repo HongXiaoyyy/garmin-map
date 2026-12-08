@@ -19,7 +19,7 @@
       --bg-canvas: #0b1120;
       --surface: rgba(15, 23, 42, 0.88);
       --surface-solid: #0f172a;
-      --surface-soft: rgba(255, 255, 255, 0.065);
+      --surface-soft: rgba(255, 255, 255, 0.068);
       --border: rgba(255, 255, 255, 0.13);
       --text-primary: #f8fafc;
       --text-secondary: #94a3b8;
@@ -30,6 +30,7 @@
       --amber: #f59e0b;
       --cyan: #38bdf8;
       --shadow: 0 12px 34px rgba(0, 0, 0, 0.38);
+      --drawer-h: 170px;
     }
 
     body.theme-light {
@@ -75,7 +76,7 @@
 
     .leaflet-control-attribution {
       font-size: 9px !important;
-      background: rgba(15, 23, 42, 0.48) !important;
+      background: rgba(15, 23, 42, 0.44) !important;
       color: #cbd5e1 !important;
       border-radius: 6px 0 0 0;
     }
@@ -133,141 +134,315 @@
       100% { transform: scale(2.1); opacity: 0; }
     }
 
-    /* Top floating controls */
-    .top-bar {
+    /* Top-right compact 4-icon vertical capsule */
+    .right-rail {
       position: fixed;
-      top: max(10px, env(safe-area-inset-top));
-      left: 10px;
-      right: 10px;
-      z-index: 1000;
+      top: max(12px, env(safe-area-inset-top));
+      right: 12px;
+      z-index: 1010;
       display: flex;
       flex-direction: column;
-      gap: 7px;
-      pointer-events: none;
-    }
-
-    .top-row {
-      display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .capsule {
-      pointer-events: auto;
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      padding: 3px;
+      gap: 4px;
+      padding: 5px;
       border-radius: 999px;
       background: var(--surface);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border: 1px solid var(--border);
       box-shadow: var(--shadow);
     }
 
-    .pill-btn {
+    .rail-btn {
+      position: relative;
+      width: 36px;
+      height: 36px;
       border: none;
       outline: none;
-      cursor: pointer;
-      padding: 5px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-secondary);
+      border-radius: 50%;
       background: transparent;
-      transition: all 0.18s ease;
-      white-space: nowrap;
+      color: var(--text-primary);
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.14s ease, color 0.18s ease;
     }
 
-    .pill-btn.active {
-      background: linear-gradient(135deg, #3b82f6, #2563eb);
+    .rail-btn.km-text {
+      font-size: 11px;
+      letter-spacing: -0.3px;
+    }
+
+    .rail-btn.active {
+      background: var(--accent);
       color: #ffffff;
-      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.42);
+      box-shadow: 0 2px 10px rgba(37, 99, 235, 0.42);
     }
 
-    .pill-btn.toggled {
+    .rail-btn.toggled {
       background: var(--accent-soft);
       color: var(--accent);
     }
 
-    .pill-btn:active {
-      transform: scale(0.95);
+    .rail-btn:active {
+      transform: scale(0.92);
     }
 
-    /* Color legend mini strip */
-    .color-legend {
-      pointer-events: auto;
-      display: none;
-      align-items: center;
-      gap: 7px;
-      align-self: flex-start;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--surface);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      font-size: 10px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      box-shadow: var(--shadow);
-    }
-
-    .legend-bar {
-      width: 68px;
-      height: 6px;
-      border-radius: 999px;
-    }
-
-    /* Bottom Expandable Drawer */
-    .drawer {
+    /* Popover flyout menu to the left of right-rail */
+    .flyout-menu {
       position: fixed;
-      left: 10px;
-      right: 10px;
-      bottom: max(10px, env(safe-area-inset-bottom));
-      z-index: 1000;
-      border-radius: 22px;
+      top: max(12px, env(safe-area-inset-top));
+      right: 64px;
+      z-index: 1020;
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 118px;
+      padding: 6px;
+      border-radius: 16px;
       background: var(--surface);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--border);
       box-shadow: var(--shadow);
+    }
+
+    .flyout-menu.open {
+      display: flex;
+      animation: flyIn 0.16s ease-out;
+    }
+
+    @keyframes flyIn {
+      from { opacity: 0; transform: translateX(8px) scale(0.97); }
+      to { opacity: 1; transform: translateX(0) scale(1); }
+    }
+
+    .flyout-title {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      padding: 2px 8px 4px;
+    }
+
+    .flyout-opt {
+      border: none;
+      outline: none;
+      text-align: left;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: background 0.15s ease;
+    }
+
+    .flyout-opt:hover {
+      background: var(--surface-soft);
+    }
+
+    .flyout-opt.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Compact top-left color legend (auto-slims in half mode) */
+    .color-legend {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      left: 12px;
+      z-index: 1005;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      box-shadow: var(--shadow);
+      transition: all 0.22s ease;
+    }
+
+    .color-legend.slim {
+      padding: 3px 6px;
+      gap: 0;
+    }
+
+    .color-legend.slim .leg-txt {
+      display: none;
+    }
+
+    .legend-bar {
+      width: 64px;
+      height: 6px;
+      border-radius: 999px;
+    }
+
+    .color-legend.slim .legend-bar {
+      width: 44px;
+      height: 5px;
+    }
+
+    /* Bottom-right floating action bar (tracks drawer top + 12px) */
+    .floating-actions {
+      position: fixed;
+      right: 12px;
+      bottom: calc(var(--drawer-h) + 12px);
+      z-index: 1008;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      transition: bottom 0.30s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+
+    .floating-actions.dragging {
+      transition: none;
+    }
+
+    .floating-actions.hidden-exp {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .fab-capsule {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .fab-btn {
+      border: none;
+      outline: none;
+      cursor: pointer;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+      background: transparent;
+      transition: background 0.16s ease, transform 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .fab-btn.primary {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(37, 99, 235, 0.42);
+    }
+
+    .fab-btn.playing {
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #ffffff;
+    }
+
+    .fab-btn.speed-btn {
+      padding: 6px 8px;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .fab-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* Three-Snap Bottom Drawer (22% / 46% / 84%) */
+    .drawer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: var(--drawer-h);
+      z-index: 1015;
+      border-radius: 22px 22px 0 0;
+      background: var(--surface);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -10px 34px rgba(0, 0, 0, 0.30);
       display: flex;
       flex-direction: column;
-      max-height: 80vh;
       overflow: hidden;
+      transition: height 0.30s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .drawer.dragging {
+      transition: none;
     }
 
     .drawer-head {
-      padding: 7px 15px 11px;
-      cursor: pointer;
-      user-select: none;
+      padding: 6px 15px 10px;
       flex-shrink: 0;
+      user-select: none;
+      touch-action: none;
+      cursor: grab;
     }
 
-    .drag-bar-wrap {
+    .drawer-head:active {
+      cursor: grabbing;
+    }
+
+    .handle-row {
       display: flex;
-      flex-direction: column;
       align-items: center;
-      gap: 3px;
-      margin-bottom: 7px;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      position: relative;
+      min-height: 22px;
     }
 
     .drag-pill {
-      width: 38px;
+      position: absolute;
+      left: 50%;
+      top: 4px;
+      transform: translateX(-50%);
+      width: 40px;
       height: 4px;
       border-radius: 999px;
       background: var(--text-secondary);
       opacity: 0.45;
     }
 
-    .expand-hint {
-      font-size: 10px;
-      font-weight: 600;
+    .snap-tabs {
+      margin-left: auto;
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .snap-chip {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
       color: var(--text-secondary);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .snap-chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
     }
 
     .title-row {
@@ -275,7 +450,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 9px;
+      margin-bottom: 8px;
     }
 
     .title-main {
@@ -344,7 +519,7 @@
       background: var(--surface-soft);
       border: 1px solid var(--border);
       border-radius: 11px;
-      padding: 7px 4px;
+      padding: 6px 4px;
       text-align: center;
     }
 
@@ -364,25 +539,18 @@
       color: var(--text-secondary);
     }
 
-    /* Expandable Body */
+    /* Drawer Scrollable Body */
     .drawer-body {
+      flex: 1;
+      min-height: 0;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      max-height: 0;
-      opacity: 0;
-      padding: 0 15px;
-      transition: max-height 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, padding 0.24s ease;
-    }
-
-    .drawer.expanded .drawer-body {
-      max-height: 55vh;
-      opacity: 1;
-      padding: 2px 15px 15px;
+      padding: 0 15px max(16px, env(safe-area-inset-bottom));
     }
 
     .section {
-      margin-top: 11px;
-      padding-top: 11px;
+      margin-top: 10px;
+      padding-top: 10px;
       border-top: 1px solid var(--border);
     }
 
@@ -394,7 +562,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 8px;
+      margin-bottom: 7px;
       gap: 6px;
       flex-wrap: wrap;
     }
@@ -405,19 +573,17 @@
       color: var(--text-primary);
     }
 
-    /* Live HUD strip above canvas */
     .hud-bar {
-      padding: 7px 10px;
-      margin-bottom: 7px;
+      padding: 6px 10px;
+      margin-bottom: 6px;
       border-radius: 10px;
       background: var(--accent-soft);
       border: 1px solid var(--border);
       font-size: 11px;
       font-weight: 600;
       color: var(--text-primary);
-      line-height: 1.45;
+      line-height: 1.4;
       font-variant-numeric: tabular-nums;
-      word-break: break-word;
     }
 
     .chart-tabs {
@@ -435,10 +601,9 @@
       color: var(--text-secondary);
       font-size: 11px;
       font-weight: 600;
-      padding: 4px 9px;
+      padding: 3px 9px;
       border-radius: 999px;
       cursor: pointer;
-      transition: all 0.18s ease;
     }
 
     .chart-tab.active {
@@ -451,7 +616,7 @@
       gap: 10px;
       font-size: 11px;
       color: var(--text-secondary);
-      margin-bottom: 6px;
+      margin-bottom: 5px;
       flex-wrap: wrap;
     }
 
@@ -463,7 +628,7 @@
     .canvas-wrap {
       position: relative;
       width: 100%;
-      height: 152px;
+      height: 138px;
       border-radius: 12px;
       background: var(--surface-soft);
       border: 1px solid var(--border);
@@ -509,7 +674,7 @@
       color: var(--text-secondary);
     }
 
-    /* Interactive Splits */
+    /* Splits */
     .splits-list {
       display: flex;
       flex-direction: column;
@@ -526,7 +691,6 @@
       border-radius: 9px;
       cursor: pointer;
       border: 1px solid transparent;
-      transition: background 0.16s ease, border-color 0.16s ease;
     }
 
     .split-row:hover,
@@ -570,16 +734,245 @@
       color: var(--green);
     }
 
-    /* Empty overlay */
+    /* Share Poster Full-Screen Glass Modal */
+    .share-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 1500;
+      display: none;
+      flex-direction: column;
+      background: rgba(6, 10, 22, 0.84);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      color: #f8fafc;
+      padding: max(12px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
+    }
+
+    .share-modal.open {
+      display: flex;
+      animation: fadeModal 0.18s ease-out;
+    }
+
+    @keyframes fadeModal {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .share-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+
+    .share-header h3 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .share-close {
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .theme-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+
+    .theme-pill {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.07);
+      color: #cbd5e1;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .theme-pill.active {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      border-color: transparent;
+      color: #ffffff;
+    }
+
+    .poster-preview-wrap {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin: 4px 0 8px;
+    }
+
+    .poster-frame {
+      position: relative;
+      height: 100%;
+      max-height: 100%;
+      aspect-ratio: 3 / 4;
+      max-width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0b1120;
+    }
+
+    .poster-frame.checkerboard {
+      background-color: #1e293b;
+      background-image:
+        linear-gradient(45deg, #334155 25%, transparent 25%),
+        linear-gradient(-45deg, #334155 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #334155 75%),
+        linear-gradient(-45deg, transparent 75%, #334155 75%);
+      background-size: 18px 18px;
+      background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+    }
+
+    #sharePosterImg {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      -webkit-touch-callout: default;
+    }
+
+    .poster-hint {
+      font-size: 11px;
+      color: #94a3b8;
+      text-align: center;
+    }
+
+    .poster-editor {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 9px 10px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      margin-bottom: 9px;
+    }
+
+    .edit-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .edit-input {
+      width: 100%;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(15, 23, 42, 0.65);
+      color: #f8fafc;
+      border-radius: 9px;
+      padding: 6px 9px;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .edit-input:focus {
+      border-color: #3b82f6;
+    }
+
+    .edit-toggles {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .toggle-chip {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #cbd5e1;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .toggle-chip.active {
+      background: rgba(59, 130, 246, 0.28);
+      border-color: #3b82f6;
+      color: #ffffff;
+    }
+
+    .share-cta {
+      flex-shrink: 0;
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45);
+      cursor: pointer;
+    }
+
+    .share-cta:active {
+      transform: scale(0.98);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      top: max(16px, env(safe-area-inset-top));
+      transform: translateX(-50%) translateY(-16px);
+      z-index: 2000;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.94);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
     .empty-overlay {
       position: fixed;
       inset: 0;
-      z-index: 1300;
+      z-index: 1600;
       display: none;
       align-items: center;
       justify-content: center;
       padding: 24px;
-      background: rgba(11, 17, 32, 0.94);
+      background: rgba(11, 17, 32, 0.95);
       text-align: center;
     }
 
@@ -599,48 +992,60 @@
 <body>
   <div id="map"></div>
 
-  <div class="top-bar">
-    <div class="top-row">
-      <!-- Playback + KM + Recenter -->
-      <div class="capsule">
-        <button id="btnPlay" class="pill-btn" type="button">▶️ 回放</button>
-        <button id="btnSpeed" class="pill-btn" type="button">1x</button>
-        <button id="btnKm" class="pill-btn toggled" type="button">KM</button>
-        <button id="btnRecenter" class="pill-btn" type="button">🎯</button>
-      </div>
+  <!-- Compact Top-Left Color Legend -->
+  <div id="colorLegend" class="color-legend">
+    <span id="legLeft" class="leg-txt">快</span>
+    <span id="legBar" class="legend-bar"></span>
+    <span id="legRight" class="leg-txt">慢</span>
+  </div>
 
-      <!-- 4 Basemaps -->
-      <div class="capsule" role="group" aria-label="底图切换">
-        <button id="btnMapAmap" class="pill-btn active" type="button">街道</button>
-        <button id="btnMapSat" class="pill-btn" type="button">卫星</button>
-        <button id="btnMapTopo" class="pill-btn" type="button">地形</button>
-        <button id="btnMapDark" class="pill-btn" type="button">极简</button>
-      </div>
+  <!-- Top-Right 4-Icon Minimal Vertical Rail -->
+  <div class="right-rail">
+    <button id="btnRailMap" class="rail-btn" type="button" title="底图切换">🗺️</button>
+    <button id="btnRailColor" class="rail-btn" type="button" title="轨迹着色">🎨</button>
+    <button id="btnRailKm" class="rail-btn km-text toggled" type="button" title="公里标牌">KM</button>
+    <button id="btnRailCenter" class="rail-btn" type="button" title="居中重置">🎯</button>
+  </div>
+
+  <!-- Flyout Menu: Basemap -->
+  <div id="flyoutMap" class="flyout-menu">
+    <div class="flyout-title">底图样式</div>
+    <button class="flyout-opt active" data-map="amap" type="button"><span>高德街道</span><span>✓</span></button>
+    <button class="flyout-opt" data-map="sat" type="button"><span>高德卫星</span><span></span></button>
+    <button class="flyout-opt" data-map="topo" type="button"><span>户外地形</span><span></span></button>
+    <button class="flyout-opt" data-map="dark" type="button"><span>深色极简</span><span></span></button>
+  </div>
+
+  <!-- Flyout Menu: Trajectory Color Mode -->
+  <div id="flyoutColor" class="flyout-menu" style="top: calc(max(12px, env(safe-area-inset-top)) + 42px);">
+    <div class="flyout-title">轨迹着色</div>
+    <button class="flyout-opt active" data-col="classic" type="button"><span>经典纯色</span><span>✓</span></button>
+    <button class="flyout-opt" data-col="pace" type="button"><span>配速热力</span><span></span></button>
+    <button class="flyout-opt" data-col="hr" type="button"><span>心率区间</span><span></span></button>
+    <button class="flyout-opt" data-col="grade" type="button"><span>海拔坡度</span><span></span></button>
+  </div>
+
+  <!-- Bottom-Right Floating Action Bar (Tracks Drawer Height + 12px) -->
+  <div id="floatingActions" class="floating-actions">
+    <div class="fab-capsule">
+      <button id="btnPlay" class="fab-btn" type="button">▶️ 回放</button>
+      <button id="btnSpeed" class="fab-btn speed-btn" type="button">1x</button>
     </div>
-
-    <div class="top-row">
-      <!-- 4 Trajectory Color Modes -->
-      <div class="capsule" role="group" aria-label="轨迹着色">
-        <button id="btnColClassic" class="pill-btn active" type="button">经典</button>
-        <button id="btnColPace" class="pill-btn" type="button">配速</button>
-        <button id="btnColHr" class="pill-btn" type="button">心率</button>
-        <button id="btnColGrade" class="pill-btn" type="button">坡度</button>
-      </div>
-
-      <div id="colorLegend" class="color-legend">
-        <span id="legLeft">快</span>
-        <span id="legBar" class="legend-bar"></span>
-        <span id="legRight">慢</span>
-      </div>
+    <div class="fab-capsule">
+      <button id="btnShare" class="fab-btn primary" type="button">📤 分享</button>
     </div>
   </div>
 
-  <!-- Bottom Expandable Drawer -->
+  <!-- Three-Snap Bottom Drawer -->
   <div id="drawer" class="drawer">
     <div id="drawerHead" class="drawer-head">
-      <div class="drag-bar-wrap">
+      <div class="handle-row">
         <div class="drag-pill"></div>
-        <div id="expandHint" class="expand-hint">点击展开路书分析 · 双向联动图表与分段 ⌃</div>
+        <div class="snap-tabs">
+          <button id="snapCollapsed" class="snap-chip active" type="button">地图</button>
+          <button id="snapHalf" class="snap-chip" type="button">图表</button>
+          <button id="snapExpanded" class="snap-chip" type="button">详情</button>
+        </div>
       </div>
 
       <div class="title-row">
@@ -678,10 +1083,9 @@
     </div>
 
     <div id="drawerBody" class="drawer-body">
-      <!-- Interactive Bi-Directional Canvas Chart -->
       <div id="secChart" class="section" style="display:none;">
         <div class="section-head">
-          <div class="section-title">📊 交互分析（滑动联动地图）</div>
+          <div class="section-title">📊 交互图表（滑动联动上半屏地图）</div>
           <div id="chartTabs" class="chart-tabs"></div>
         </div>
         <div id="hudBar" class="hud-bar">📍 拖动下方图表或点击地图轨迹查看实时数据</div>
@@ -691,7 +1095,6 @@
         </div>
       </div>
 
-      <!-- 3-Col Advanced Metrics -->
       <div id="secAdv" class="section" style="display:none;">
         <div class="section-head">
           <div class="section-title">📈 进阶运动指标</div>
@@ -699,7 +1102,6 @@
         <div id="advGrid" class="adv-grid"></div>
       </div>
 
-      <!-- Interactive Per-KM Splits -->
       <div id="secSplits" class="section" style="display:none;">
         <div class="section-head">
           <div id="splitsTitle" class="section-title">⏱️ 每公里分段（点击聚焦地图）</div>
@@ -709,10 +1111,48 @@
     </div>
   </div>
 
+  <!-- Full-Screen Offline HD Share Poster Studio Modal -->
+  <div id="shareModal" class="share-modal" role="dialog" aria-modal="true">
+    <div class="share-header">
+      <h3>📤 运动分享海报（1080×1440）</h3>
+      <button id="btnShareClose" class="share-close" type="button">✕</button>
+    </div>
+
+    <div class="theme-pills" id="posterThemePills">
+      <button class="theme-pill active" data-theme="dark" type="button">🌌 暗夜流光</button>
+      <button class="theme-pill" data-theme="light" type="button">🤍 极简白卡</button>
+      <button class="theme-pill" data-theme="map" type="button">🗺️ 实景底图</button>
+      <button class="theme-pill" data-theme="sticker" type="button">✨ 透明贴纸</button>
+    </div>
+
+    <div class="poster-preview-wrap">
+      <div id="posterFrame" class="poster-frame">
+        <img id="sharePosterImg" alt="运动分享海报预览" />
+      </div>
+      <div id="posterHint" class="poster-hint">💡 也可直接长按上方图片保存或转发</div>
+    </div>
+
+    <div class="poster-editor">
+      <div class="edit-row">
+        <input id="inpPosterTitle" class="edit-input" type="text" placeholder="活动标题" maxlength="28" />
+        <input id="inpPosterLoc" class="edit-input" type="text" placeholder="地点（如 浙江 · 宁波）" maxlength="24" />
+      </div>
+      <div class="edit-toggles">
+        <button id="togShowLoc" class="toggle-chip active" type="button">📍 显示区位</button>
+        <button id="togPaceMode" class="toggle-chip active" type="button">⚡ 显示配速 (min/km)</button>
+      </div>
+    </div>
+
+    <button id="btnShareSave" class="share-cta" type="button">📤 分享 / 保存高清海报</button>
+    <canvas id="posterCanvas" width="1080" height="1440" style="display:none;"></canvas>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
   <div id="emptyOverlay" class="empty-overlay">
     <div class="empty-box">
       <h2>未检测到轨迹数据</h2>
-      <p>请在 Telegram 机器人中发送 <code>/list</code>、<code>/last</code> 或 <code>/map 活动ID</code>，点击「🗺️ 查看交互轨迹与图表」打开。所有轨迹与图表均在本地浏览器实时解码。</p>
+      <p>请在 Telegram 机器人中发送 <code>/list</code>、<code>/last</code> 或 <code>/map 活动ID</code>，点击「🗺️ 查看交互轨迹与图表」打开。</p>
     </div>
   </div>
 
@@ -739,7 +1179,16 @@
         }
       }
 
-      // 2. Decoders (#z= raw deflate, #j= base64 json, #p= legacy polyline)
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+      }
+
+      // 2. Payload Decoders (#z= raw deflate, #j= base64 json, #p= legacy polyline)
       function b64UrlToBytes(b64u) {
         let b64 = b64u.replace(/-/g, "+").replace(/_/g, "/");
         while (b64.length % 4 !== 0) b64 += "=";
@@ -790,8 +1239,7 @@
       }
 
       function decodePolyline(encoded) {
-        const lats = [];
-        const lons = [];
+        const lats = [], lons = [];
         let index = 0, lat = 0, lng = 0;
         while (index < encoded.length) {
           let b, shift = 0, result = 0;
@@ -828,7 +1276,6 @@
         const rawHash = window.location.hash ? window.location.hash.slice(1) : "";
         if (!rawHash) return null;
         const params = new URLSearchParams(rawHash);
-
         if (params.get("z")) {
           try {
             const bytes = b64UrlToBytes(params.get("z"));
@@ -874,9 +1321,7 @@
       }
       const d = loaded.raw;
 
-      // Normalize 6-dim synchronized arrays regardless of #z / #j / #p
       let lats = [], lons = [], eles = null, hrs = null, dists = null, times = null;
-
       if (loaded.version === "z" && d.la && d.lo) {
         lats = decodeDeltaColumn(d.la, 100000) || [];
         lons = decodeDeltaColumn(d.lo, 100000) || [];
@@ -888,7 +1333,6 @@
         const poly = decodePolyline(d.p);
         lats = poly.lats;
         lons = poly.lons;
-        // Resample legacy elc / hrc onto track length if present
         if (Array.isArray(d.elc) && d.elc.length >= 2) {
           eles = lats.map((_, i) => d.elc[Math.round(i * (d.elc.length - 1) / Math.max(1, lats.length - 1))]);
         }
@@ -906,31 +1350,23 @@
       lons = lons.slice(0, N);
       if (eles && eles.length !== N) eles = null;
       if (hrs && hrs.length !== N) hrs = null;
-
       if (!dists || dists.length !== N) {
         dists = new Array(N);
         dists[0] = 0;
-        for (let i = 1; i < N; i++) {
-          dists[i] = dists[i - 1] + haversineM(lats[i - 1], lons[i - 1], lats[i], lons[i]);
-        }
+        for (let i = 1; i < N; i++) dists[i] = dists[i - 1] + haversineM(lats[i - 1], lons[i - 1], lats[i], lons[i]);
       }
-      if (!times || times.length !== N) {
-        times = null;
-      }
+      if (!times || times.length !== N) times = null;
 
-      const tk = String(d.tk || "").toLowerCase();
-      const isCycling = tk.includes("bik") || tk.includes("cycl");
+      const sportTp = String(d.tp || d.tk || "").toLowerCase();
+      const isCycling = sportTp === "cycling" || sportTp.includes("bik") || sportTp.includes("cycl");
 
-      // 3. Compute Smoothed Instant Pace (5-pt window) & Instant Grade (%)
+      // 3. Derived Smooth Instant Pace & Grade Arrays
       function movingAvg(arr, win = 5) {
         const half = Math.floor(win / 2);
         return arr.map((_, i) => {
           let sum = 0, cnt = 0;
           for (let j = Math.max(0, i - half); j <= Math.min(arr.length - 1, i + half); j++) {
-            if (arr[j] != null && Number.isFinite(arr[j])) {
-              sum += arr[j];
-              cnt++;
-            }
+            if (arr[j] != null && Number.isFinite(arr[j])) { sum += arr[j]; cnt++; }
           }
           return cnt ? sum / cnt : null;
         });
@@ -940,21 +1376,18 @@
       let speedKmhArr = null;
       if (times && dists && dists[N - 1] > 30) {
         const rawPace = new Array(N).fill(null);
-        const minPace = isCycling ? 42 : 125;   // 85 km/h or 2'05"/km
-        const maxPace = isCycling ? 900 : 900;  // 4 km/h or 15'00"/km
+        const minPace = isCycling ? 42 : 125;
+        const maxPace = 900;
         for (let i = 0; i < N; i++) {
-          let j0 = Math.max(0, i - 2);
-          let j1 = Math.min(N - 1, i + 2);
+          let j0 = Math.max(0, i - 2), j1 = Math.min(N - 1, i + 2);
           while (j1 < N - 1 && (dists[j1] - dists[j0]) < 20) j1++;
           while (j0 > 0 && (dists[j1] - dists[j0]) < 20) j0--;
           const dd = dists[j1] - dists[j0];
           const dt = times[j1] - times[j0];
           if (dd >= 8 && dt >= 1) {
-            const secPerKm = dt / (dd / 1000);
-            rawPace[i] = Math.max(minPace, Math.min(maxPace, secPerKm));
+            rawPace[i] = Math.max(minPace, Math.min(maxPace, dt / (dd / 1000)));
           }
         }
-        // Fill any gaps with neighbors
         for (let i = 1; i < N; i++) if (rawPace[i] == null) rawPace[i] = rawPace[i - 1];
         for (let i = N - 2; i >= 0; i--) if (rawPace[i] == null) rawPace[i] = rawPace[i + 1];
         if (rawPace.some((v) => v != null)) {
@@ -971,15 +1404,12 @@
           while (j1 < N - 1 && (dists[j1] - dists[j0]) < 45) j1++;
           while (j0 > 0 && (dists[j1] - dists[j0]) < 45) j0--;
           const dd = dists[j1] - dists[j0];
-          if (dd >= 10) {
-            const g = ((eles[j1] - eles[j0]) / dd) * 100;
-            rawGrade[i] = Math.max(-25, Math.min(25, g));
-          }
+          if (dd >= 10) rawGrade[i] = Math.max(-25, Math.min(25, ((eles[j1] - eles[j0]) / dd) * 100));
         }
         gradeArr = movingAvg(rawGrade, 5);
       }
 
-      // 4. WGS-84 -> GCJ-02 Coordinate Conversion
+      // 4. WGS-84 -> GCJ-02
       const PI = Math.PI, A = 6378245.0, EE = 0.00669342162296594323;
       function outOfChina(lat, lng) {
         return lng < 72.004 || lng > 137.8347 || lat < 0.8293 || lat > 55.8271;
@@ -1034,17 +1464,36 @@
           : `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
       }
 
-      // 5. Populate Core Header & Advanced Metrics
+      // Compute both average pace & average speed for poster toggle
+      const totalDistKmNum = (() => {
+        const m = String(d.d || "").match(/[\d.]+/);
+        return m ? parseFloat(m[0]) : (dists[N - 1] / 1000);
+      })();
+      const totalDurSecNum = (() => {
+        if (times && times[N - 1] > 0) return times[N - 1];
+        const parts = String(d.dur || "").split(":").map(Number);
+        if (parts.length === 3 && parts.every(Number.isFinite)) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+        if (parts.length === 2 && parts.every(Number.isFinite)) return parts[0] * 60 + parts[1];
+        return 0;
+      })();
+      const avgPaceStr = (totalDistKmNum > 0.01 && totalDurSecNum > 0)
+        ? `${fmtPaceSec(totalDurSecNum / totalDistKmNum)}/km`
+        : (d.ap || "--");
+      const avgSpeedStr = (totalDistKmNum > 0.01 && totalDurSecNum > 0)
+        ? `${(totalDistKmNum / (totalDurSecNum / 3600)).toFixed(1)} km/h`
+        : (d.ap || "--");
+
+      // 5. Populate Header & Advanced Metrics
       document.getElementById("actTitle").textContent = d.t || "佳明运动轨迹";
       if (d.ty) {
         const b = document.getElementById("actTypeBadge");
         b.textContent = d.ty;
         b.style.display = "inline-block";
       }
-      document.getElementById("actDate").textContent = d.dt || "";
-      document.getElementById("mDist").textContent = d.d || `${(dists[N - 1] / 1000).toFixed(2)} km`;
-      document.getElementById("mDur").textContent = d.dur || (times ? fmtTimeSec(times[N - 1]) : "--");
-      document.getElementById("mPace").textContent = d.ap || "--";
+      document.getElementById("actDate").textContent = [d.dt || "", d.loc ? `📍 ${d.loc}` : ""].filter(Boolean).join(" · ");
+      document.getElementById("mDist").textContent = d.d || `${totalDistKmNum.toFixed(2)} km`;
+      document.getElementById("mDur").textContent = d.dur || fmtTimeSec(totalDurSecNum);
+      document.getElementById("mPace").textContent = d.ap || (isCycling ? avgSpeedStr : avgPaceStr);
       document.getElementById("mPaceLbl").textContent = isCycling ? "平均速度" : "平均配速";
       const avgHrScalar = d.ahr != null ? d.ahr : (typeof d.hr === "number" ? d.hr : null);
       document.getElementById("mHr").textContent = avgHrScalar != null ? `${avgHrScalar} bpm` : "--";
@@ -1054,9 +1503,7 @@
       if (d.mhr) advItems.push({ l: "最高心率", v: `${d.mhr} bpm` });
       if (d.cal) advItems.push({ l: "消耗热量", v: `${Number(d.cal).toLocaleString()} kcal` });
       const elevDown = d.ed != null ? d.ed : (typeof d.el === "number" ? d.el : null);
-      if (d.eg != null || elevDown != null) {
-        advItems.push({ l: "爬升 / 下降", v: `+${d.eg ?? 0}/-${elevDown ?? 0}m` });
-      }
+      if (d.eg != null || elevDown != null) advItems.push({ l: "爬升 / 下降", v: `+${d.eg ?? 0}/-${elevDown ?? 0}m` });
       if (d.cad) advItems.push({ l: isCycling ? "平均踏频" : "平均步频", v: d.cad });
       if (d.te != null) advItems.push({ l: "有氧训练效果", v: `${Number(d.te).toFixed(1)}` });
 
@@ -1067,19 +1514,14 @@
         document.getElementById("secAdv").style.display = "block";
       }
 
-      // 6. Color Scales for Heatmap Route Segments
+      // 6. Heatmap Color Scales
       function lerpColor(c1, c2, t) {
         const k = Math.max(0, Math.min(1, t));
-        const r = Math.round(c1[0] + (c2[0] - c1[0]) * k);
-        const g = Math.round(c1[1] + (c2[1] - c1[1]) * k);
-        const b = Math.round(c1[2] + (c2[2] - c1[2]) * k);
-        return `rgb(${r},${g},${b})`;
+        return `rgb(${Math.round(c1[0] + (c2[0] - c1[0]) * k)},${Math.round(c1[1] + (c2[1] - c1[1]) * k)},${Math.round(c1[2] + (c2[2] - c1[2]) * k)})`;
       }
-
       function percentile(arr, p) {
         const s = arr.filter((v) => v != null && Number.isFinite(v)).sort((a, b) => a - b);
-        if (!s.length) return 0;
-        return s[Math.min(s.length - 1, Math.max(0, Math.floor((s.length - 1) * p)))];
+        return s.length ? s[Math.min(s.length - 1, Math.max(0, Math.floor((s.length - 1) * p)))] : 0;
       }
 
       const paceP10 = paceSecArr ? percentile(paceSecArr, 0.10) : 240;
@@ -1090,24 +1532,25 @@
         if (colorMode === "classic") {
           if (mapMode === "sat") return "#fb923c";
           if (mapMode === "dark") return "#22d3ee";
+          if (mapMode === "light") return "#2563eb";
           return "#2563eb";
         }
         if (colorMode === "pace" && paceSecArr) {
-          const v = paceSecArr[i];
-          const t = (v - paceP10) / Math.max(1, paceP90 - paceP10); // 0=fast, 1=slow
-          if (t < 0.5) return lerpColor([16, 185, 129], [250, 204, 21], t * 2);
-          return lerpColor([250, 204, 21], [239, 68, 68], (t - 0.5) * 2);
+          const t = (paceSecArr[i] - paceP10) / Math.max(1, paceP90 - paceP10);
+          return t < 0.5
+            ? lerpColor([16, 185, 129], [250, 204, 21], t * 2)
+            : lerpColor([250, 204, 21], [239, 68, 68], (t - 0.5) * 2);
         }
         if (colorMode === "hr" && hrs) {
           const pct = hrs[i] / maxHrRef;
-          if (pct < 0.60) return "#94a3b8"; // Z1 Gray
-          if (pct < 0.70) return "#3b82f6"; // Z2 Blue
-          if (pct < 0.80) return "#22c55e"; // Z3 Green
-          if (pct < 0.90) return "#f97316"; // Z4 Orange
-          return "#ef4444";                 // Z5 Red
+          if (pct < 0.60) return "#94a3b8";
+          if (pct < 0.70) return "#3b82f6";
+          if (pct < 0.80) return "#22c55e";
+          if (pct < 0.90) return "#f97316";
+          return "#ef4444";
         }
         if (colorMode === "grade" && gradeArr) {
-          const g = gradeArr[i]; // %
+          const g = gradeArr[i];
           if (g <= -2.0) return "#06b6d4";
           if (g < 1.5) return lerpColor([56, 189, 248], [34, 197, 94], (g + 2.0) / 3.5);
           return lerpColor([34, 197, 94], [239, 68, 68], Math.min(1, (g - 1.5) / 6.5));
@@ -1115,12 +1558,137 @@
         return "#3b82f6";
       }
 
-      // Disable unavailable color buttons cleanly
-      if (!paceSecArr) document.getElementById("btnColPace").style.display = "none";
-      if (!hrs) document.getElementById("btnColHr").style.display = "none";
-      if (!gradeArr) document.getElementById("btnColGrade").style.display = "none";
+      // Hide unavailable color options in flyout
+      document.querySelectorAll("#flyoutColor .flyout-opt").forEach((btn) => {
+        const c = btn.dataset.col;
+        if ((c === "pace" && !paceSecArr) || (c === "hr" && !hrs) || (c === "grade" && !gradeArr)) {
+          btn.style.display = "none";
+        }
+      });
 
-      // 7. Leaflet Map + 4 Basemaps + Canvas 60fps Renderer + KM Markers + Playback
+      // 7. Three-Snap Drawer Controller (22% / 46% / 84%) + Dynamic Visible-Map Fit
+      const drawer = document.getElementById("drawer");
+      const drawerHead = document.getElementById("drawerHead");
+      const floatingActions = document.getElementById("floatingActions");
+      const colorLegendEl = document.getElementById("colorLegend");
+
+      let drawerState = "collapsed"; // collapsed | half | expanded
+      let currentDrawerHeight = 170;
+
+      function getSnapHeight(state) {
+        const vh = window.innerHeight;
+        if (state === "collapsed") return Math.max(152, Math.round(vh * 0.22));
+        if (state === "half") return Math.max(320, Math.round(vh * 0.46));
+        return Math.round(vh * 0.84);
+      }
+
+      function applyDrawerHeightPx(px) {
+        currentDrawerHeight = px;
+        document.documentElement.style.setProperty("--drawer-h", `${Math.round(px)}px`);
+      }
+
+      function updateSnapChips() {
+        document.getElementById("snapCollapsed").classList.toggle("active", drawerState === "collapsed");
+        document.getElementById("snapHalf").classList.toggle("active", drawerState === "half");
+        document.getElementById("snapExpanded").classList.toggle("active", drawerState === "expanded");
+        floatingActions.classList.toggle("hidden-exp", drawerState === "expanded");
+        colorLegendEl.classList.toggle("slim", drawerState === "half");
+      }
+
+      function setDrawerState(state, { refit = true, targetBounds = null } = {}) {
+        const prev = drawerState;
+        drawerState = state;
+        const h = getSnapHeight(state);
+        applyDrawerHeightPx(h);
+        updateSnapChips();
+
+        if (state !== "collapsed") {
+          setTimeout(() => redrawChart(), 260);
+        }
+        if (refit && state !== "expanded" && (prev !== state || targetBounds)) {
+          setTimeout(() => fitRouteToVisibleMap(targetBounds || activeBounds), 60);
+        }
+      }
+
+      // Drag handle gesture on drawerHead
+      let dragActive = false;
+      let dragStartY = 0;
+      let dragStartH = 0;
+      let dragMoved = false;
+
+      drawerHead.addEventListener("pointerdown", (ev) => {
+        if (ev.target.closest(".snap-chip")) return;
+        dragActive = true;
+        dragMoved = false;
+        dragStartY = ev.clientY;
+        dragStartH = currentDrawerHeight;
+        drawer.classList.add("dragging");
+        floatingActions.classList.add("dragging");
+        try { drawerHead.setPointerCapture(ev.pointerId); } catch (_) {}
+      });
+
+      drawerHead.addEventListener("pointermove", (ev) => {
+        if (!dragActive) return;
+        const dy = dragStartY - ev.clientY;
+        if (Math.abs(dy) > 5) dragMoved = true;
+        const minH = getSnapHeight("collapsed") - 20;
+        const maxH = getSnapHeight("expanded") + 20;
+        const nextH = Math.max(minH, Math.min(maxH, dragStartH + dy));
+        applyDrawerHeightPx(nextH);
+      });
+
+      function finishDrawerDrag(ev) {
+        if (!dragActive) return;
+        dragActive = false;
+        drawer.classList.remove("dragging");
+        floatingActions.classList.remove("dragging");
+
+        if (!dragMoved) {
+          // Simple tap on drawer header cycles collapsed -> half -> collapsed
+          const next = drawerState === "collapsed" ? "half" : "collapsed";
+          setDrawerState(next, { refit: true });
+          return;
+        }
+
+        const dy = dragStartY - ev.clientY;
+        const hCol = getSnapHeight("collapsed");
+        const hHalf = getSnapHeight("half");
+        const hExp = getSnapHeight("expanded");
+        const hNow = currentDrawerHeight;
+
+        let target = "half";
+        if (dy > 45) {
+          target = dragStartH < (hCol + hHalf) / 2 ? (hNow > (hHalf + hExp) / 2 ? "expanded" : "half") : "expanded";
+        } else if (dy < -45) {
+          target = dragStartH > (hHalf + hExp) / 2 ? (hNow < (hCol + hHalf) / 2 ? "collapsed" : "half") : "collapsed";
+        } else {
+          const distsSnap = [
+            ["collapsed", Math.abs(hNow - hCol)],
+            ["half", Math.abs(hNow - hHalf)],
+            ["expanded", Math.abs(hNow - hExp)],
+          ].sort((a, b) => a[1] - b[1]);
+          target = distsSnap[0][0];
+        }
+        setDrawerState(target, { refit: true });
+      }
+
+      drawerHead.addEventListener("pointerup", finishDrawerDrag);
+      drawerHead.addEventListener("pointercancel", finishDrawerDrag);
+
+      document.getElementById("snapCollapsed").addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        setDrawerState("collapsed", { refit: true });
+      });
+      document.getElementById("snapHalf").addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        setDrawerState("half", { refit: true });
+      });
+      document.getElementById("snapExpanded").addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        setDrawerState("expanded", { refit: false });
+      });
+
+      // 8. Leaflet Map Setup (4 Basemaps + Canvas 60fps Renderer)
       const mapEl = document.getElementById("map");
       const canvasRenderer = L.canvas({ padding: 0.5 });
       const map = L.map("map", {
@@ -1147,8 +1715,8 @@
         { subdomains: ["a", "b", "c"], maxZoom: 17, minZoom: 3, attribution: "&copy; OpenTopoMap" }
       );
 
-      let currentMapMode = "amap"; // amap | sat | topo | dark
-      let currentColorMode = "classic"; // classic | pace | hr | grade
+      let currentMapMode = "amap";
+      let currentColorMode = "classic";
       let showKmMarkers = true;
       let activeTileLayer = null;
 
@@ -1161,7 +1729,7 @@
       let activePts = gcjPts;
       let activeBounds = L.latLngBounds(activePts);
       let selectedIndex = null;
-      let highlightedSplitRange = null; // [startIdx, endIdx] or null
+      let highlightedSplitRange = null;
 
       const pulseIcon = L.divIcon({
         className: "",
@@ -1171,24 +1739,34 @@
       });
       let locatorMarker = null;
 
-      function getCoordsForMapMode(mode) {
-        return (mode === "amap" || mode === "sat") ? gcjPts : wgsPts;
+      function fitRouteToVisibleMap(bounds = activeBounds) {
+        if (!bounds || !bounds.isValid()) return;
+        const padBottom = Math.min(window.innerHeight - 130, currentDrawerHeight + 28);
+        map.fitBounds(bounds, {
+          paddingTopLeft: [28, 56],
+          paddingBottomRight: [28, Math.max(48, padBottom)],
+          maxZoom: 17,
+          animate: true,
+        });
       }
 
       function computeKmPoints(pts) {
         const res = [];
         const totalM = dists[N - 1] || 0;
         if (totalM < 1000) return res;
-        // For very long rides (>35km), still show every 1km? Keep crisp: every 1km up to 30km, every 5km above 30km
         const stepM = totalM > 35000 ? 5000 : 1000;
         let nextM = stepM;
         for (let i = 1; i < N && nextM < totalM - 120; i++) {
           while (dists[i] >= nextM && nextM < totalM - 120) {
             const seg = dists[i] - dists[i - 1];
             const ratio = seg > 0 ? (nextM - dists[i - 1]) / seg : 0;
-            const lat = pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * ratio;
-            const lon = pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * ratio;
-            res.push({ km: Math.round(nextM / 1000), pt: [lat, lon] });
+            res.push({
+              km: Math.round(nextM / 1000),
+              pt: [
+                pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * ratio,
+                pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * ratio,
+              ],
+            });
             nextM += stepM;
           }
         }
@@ -1198,8 +1776,7 @@
       function renderKmMarkers() {
         kmLayer.clearLayers();
         if (!showKmMarkers) return;
-        const kms = computeKmPoints(activePts);
-        for (const item of kms) {
+        for (const item of computeKmPoints(activePts)) {
           const icon = L.divIcon({
             className: "",
             html: `<div class="km-badge">${item.km}</div>`,
@@ -1211,15 +1788,15 @@
       }
 
       function updateColorLegend() {
-        const el = document.getElementById("colorLegend");
         const left = document.getElementById("legLeft");
         const right = document.getElementById("legRight");
         const bar = document.getElementById("legBar");
         if (currentColorMode === "classic") {
-          el.style.display = "none";
+          colorLegendEl.style.display = "none";
           return;
         }
-        el.style.display = "inline-flex";
+        colorLegendEl.style.display = "inline-flex";
+        colorLegendEl.classList.toggle("slim", drawerState === "half");
         if (currentColorMode === "pace") {
           left.textContent = "快";
           right.textContent = "慢";
@@ -1228,7 +1805,7 @@
           left.textContent = "Z1";
           right.textContent = "Z5";
           bar.style.background = "linear-gradient(90deg, #94a3b8, #3b82f6, #22c55e, #f97316, #ef4444)";
-        } else if (currentColorMode === "grade") {
+        } else {
           left.textContent = "下坡";
           right.textContent = "爬坡";
           bar.style.background = "linear-gradient(90deg, #06b6d4, #22c55e, #f97316, #ef4444)";
@@ -1239,7 +1816,6 @@
         routeLayer.clearLayers();
         markerLayer.clearLayers();
 
-        // Subtle outer casing for contrast
         L.polyline(activePts, {
           renderer: canvasRenderer,
           color: currentMapMode === "dark" ? "#38bdf8" : "#0f172a",
@@ -1261,7 +1837,6 @@
             interactive: false,
           }).addTo(routeLayer);
         } else {
-          // 60fps Canvas segmented colored polyline
           for (let i = 0; i < N - 1; i++) {
             L.polyline([activePts[i], activePts[i + 1]], {
               renderer: canvasRenderer,
@@ -1275,7 +1850,6 @@
           }
         }
 
-        // Start & End markers
         L.circleMarker(activePts[0], {
           radius: 7, color: "#ffffff", weight: 2.5, fillColor: "#22c55e", fillOpacity: 1,
         }).bindTooltip("起点", { direction: "top", offset: [0, -6] }).addTo(markerLayer);
@@ -1302,34 +1876,11 @@
         const segPts = activePts.slice(sIdx, Math.min(N, eIdx + 1));
         if (segPts.length < 2) return;
         L.polyline(segPts, {
-          renderer: canvasRenderer,
-          color: "#ffffff",
-          weight: 9,
-          opacity: 0.85,
-          lineCap: "round",
-          lineJoin: "round",
-          interactive: false,
+          renderer: canvasRenderer, color: "#ffffff", weight: 9, opacity: 0.85, lineCap: "round", lineJoin: "round", interactive: false,
         }).addTo(highlightLayer);
         L.polyline(segPts, {
-          renderer: canvasRenderer,
-          color: "#f43f5e",
-          weight: 5,
-          opacity: 1,
-          lineCap: "round",
-          lineJoin: "round",
-          interactive: false,
+          renderer: canvasRenderer, color: "#f43f5e", weight: 5, opacity: 1, lineCap: "round", lineJoin: "round", interactive: false,
         }).addTo(highlightLayer);
-      }
-
-      const drawer = document.getElementById("drawer");
-      function fitBoundsClean(bounds) {
-        const bottomPad = drawer.classList.contains("expanded") ? Math.round(window.innerHeight * 0.56) : 205;
-        map.fitBounds(bounds, {
-          paddingTopLeft: [26, 98],
-          paddingBottomRight: [26, bottomPad],
-          maxZoom: 17,
-          animate: true,
-        });
       }
 
       function setBasemap(mode, shouldFit = false) {
@@ -1350,13 +1901,105 @@
         } else {
           mapEl.classList.add("dark-canvas");
         }
-        activePts = getCoordsForMapMode(mode);
+        activePts = (mode === "amap" || mode === "sat") ? gcjPts : wgsPts;
         activeBounds = L.latLngBounds(activePts);
         renderRoute();
-        if (shouldFit) fitBoundsClean(activeBounds);
+        if (shouldFit) fitRouteToVisibleMap(activeBounds);
       }
 
-      // 8. Sync Engine: Focus Index <-> Map Locator <-> HUD <-> Canvas Chart
+      // 9. Right-Rail Flyouts (Auto-close on select or outside tap)
+      const flyoutMap = document.getElementById("flyoutMap");
+      const flyoutColor = document.getElementById("flyoutColor");
+      const btnRailMap = document.getElementById("btnRailMap");
+      const btnRailColor = document.getElementById("btnRailColor");
+
+      function closeAllFlyouts() {
+        flyoutMap.classList.remove("open");
+        flyoutColor.classList.remove("open");
+        btnRailMap.classList.remove("active");
+        btnRailColor.classList.remove("active");
+      }
+
+      btnRailMap.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const willOpen = !flyoutMap.classList.contains("open");
+        closeAllFlyouts();
+        if (willOpen) {
+          flyoutMap.classList.add("open");
+          btnRailMap.classList.add("active");
+        }
+      });
+
+      btnRailColor.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const willOpen = !flyoutColor.classList.contains("open");
+        closeAllFlyouts();
+        if (willOpen) {
+          flyoutColor.classList.add("open");
+          btnRailColor.classList.add("active");
+        }
+      });
+
+      document.querySelectorAll("#flyoutMap .flyout-opt").forEach((btn) => {
+        btn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          const mode = btn.dataset.map;
+          document.querySelectorAll("#flyoutMap .flyout-opt").forEach((b) => {
+            const on = b === btn;
+            b.classList.toggle("active", on);
+            b.lastElementChild.textContent = on ? "✓" : "";
+          });
+          playbackTailLayer.clearLayers();
+          tailPolyline = null;
+          setBasemap(mode, false);
+          closeAllFlyouts();
+        });
+      });
+
+      document.querySelectorAll("#flyoutColor .flyout-opt").forEach((btn) => {
+        btn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          const col = btn.dataset.col;
+          document.querySelectorAll("#flyoutColor .flyout-opt").forEach((b) => {
+            const on = b === btn;
+            b.classList.toggle("active", on);
+            b.lastElementChild.textContent = on ? "✓" : "";
+          });
+          currentColorMode = col;
+          renderRoute();
+          closeAllFlyouts();
+        });
+      });
+
+      document.getElementById("btnRailKm").addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        closeAllFlyouts();
+        showKmMarkers = !showKmMarkers;
+        ev.currentTarget.classList.toggle("toggled", showKmMarkers);
+        renderKmMarkers();
+      });
+
+      document.getElementById("btnRailCenter").addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        closeAllFlyouts();
+        stopPlayback();
+        activeSplitIdx = null;
+        highlightedSplitRange = null;
+        playbackTailLayer.clearLayers();
+        tailPolyline = null;
+        document.querySelectorAll(".split-row.selected").forEach((el) => el.classList.remove("selected"));
+        renderSplitHighlight();
+        redrawChart();
+        if (drawerState === "expanded") {
+          setDrawerState("half", { refit: true, targetBounds: activeBounds });
+        } else {
+          fitRouteToVisibleMap(activeBounds);
+        }
+      });
+
+      document.addEventListener("click", closeAllFlyouts);
+
+      // 10. Bi-Directional Sync Engine (Visible Upper-Half Pan Awareness)
       const hudBar = document.getElementById("hudBar");
 
       function updateHud(idx) {
@@ -1364,20 +2007,28 @@
         const parts = [`📍 ${(dists[idx] / 1000).toFixed(2)} km`];
         if (eles) {
           const g = gradeArr ? gradeArr[idx] : null;
-          const gTxt = g != null ? ` (${g >= 0 ? "+" : ""}${g.toFixed(1)}%)` : "";
-          parts.push(`⛰️ ${eles[idx].toFixed(1)}m${gTxt}`);
+          parts.push(`⛰️ ${eles[idx].toFixed(1)}m${g != null ? ` (${g >= 0 ? "+" : ""}${g.toFixed(1)}%)` : ""}`);
         }
-        if (hrs) {
-          parts.push(`❤️ ${Math.round(hrs[idx])} bpm`);
-        }
-        if (paceSecArr) {
-          const pTxt = isCycling ? `${speedKmhArr[idx].toFixed(1)} km/h` : fmtPaceSec(paceSecArr[idx]);
-          parts.push(`⚡ ${pTxt}`);
-        }
-        if (times) {
-          parts.push(`⏱️ ${fmtTimeSec(times[idx])}`);
-        }
+        if (hrs) parts.push(`❤️ ${Math.round(hrs[idx])} bpm`);
+        if (paceSecArr) parts.push(`⚡ ${isCycling ? `${speedKmhArr[idx].toFixed(1)} km/h` : fmtPaceSec(paceSecArr[idx])}`);
+        if (times) parts.push(`⏱️ ${fmtTimeSec(times[idx])}`);
         hudBar.textContent = parts.join(" | ");
+      }
+
+      function panToVisibleUpperHalf(pt) {
+        const vh = window.innerHeight;
+        const vw = window.innerWidth;
+        const visTop = 48;
+        const visBottom = Math.max(visTop + 80, vh - currentDrawerHeight - 24);
+        const px = map.latLngToContainerPoint(pt);
+
+        if (px.x < 28 || px.x > vw - 64 || px.y < visTop || px.y > visBottom) {
+          const visCenterY = (visTop + visBottom) / 2;
+          const offsetY = (vh / 2) - visCenterY;
+          const pProj = map.project(pt, map.getZoom());
+          const shiftedCenter = map.unproject(L.point(pProj.x, pProj.y + offsetY), map.getZoom());
+          map.panTo(shiftedCenter, { animate: true, duration: 0.25 });
+        }
       }
 
       function focusPoint(idx, { panIfOutside = true } = {}) {
@@ -1391,36 +2042,27 @@
           locatorMarker.setLatLng(pt);
         }
 
-        if (panIfOutside && !map.getBounds().pad(-0.15).contains(pt)) {
-          map.panTo(pt, { animate: true, duration: 0.25 });
-        }
-
+        if (panIfOutside) panToVisibleUpperHalf(pt);
         updateHud(clamped);
         redrawChart();
       }
 
-      // Reverse link: clicking map snaps to nearest track point
       map.on("click", (ev) => {
+        closeAllFlyouts();
         stopPlayback();
         const clickPt = map.latLngToContainerPoint(ev.latlng);
-        let bestIdx = -1;
-        let bestDistSq = Infinity;
+        let bestIdx = -1, bestDistSq = Infinity;
         for (let i = 0; i < N; i++) {
           const p = map.latLngToContainerPoint(activePts[i]);
-          const dx = p.x - clickPt.x;
-          const dy = p.y - clickPt.y;
-          const d2 = dx * dx + dy * dy;
-          if (d2 < bestDistSq) {
-            bestDistSq = d2;
-            bestIdx = i;
-          }
+          const d2 = (p.x - clickPt.x) ** 2 + (p.y - clickPt.y) ** 2;
+          if (d2 < bestDistSq) { bestDistSq = d2; bestIdx = i; }
         }
         if (bestIdx >= 0 && bestDistSq <= 48 * 48) {
           focusPoint(bestIdx, { panIfOutside: false });
         }
       });
 
-      // 9. Interactive High-DPI HTML5 Canvas Chart (4 Tabs: 海拔 / 心率 / 配速 / 综合)
+      // 11. Interactive High-DPI HTML5 Canvas Chart
       const chartCanvas = document.getElementById("chartCanvas");
       const chartTabsEl = document.getElementById("chartTabs");
       const chartMetaEl = document.getElementById("chartMeta");
@@ -1428,19 +2070,16 @@
       if (eles) availTabs.push({ id: "elev", label: "海拔" });
       if (hrs) availTabs.push({ id: "hr", label: "心率" });
       if (paceSecArr) availTabs.push({ id: "pace", label: isCycling ? "速度" : "配速" });
-      if ((eles ? 1 : 0) + (hrs ? 1 : 0) + (paceSecArr ? 1 : 0) >= 2) {
-        availTabs.push({ id: "combo", label: "综合" });
-      }
+      if ((eles ? 1 : 0) + (hrs ? 1 : 0) + (paceSecArr ? 1 : 0) >= 2) availTabs.push({ id: "combo", label: "综合" });
       let activeChartTab = availTabs.length ? availTabs[0].id : null;
 
       function updateChartMeta() {
         if (!activeChartTab) return;
         if (activeChartTab === "elev" && eles) {
-          const mx = Math.max(...eles).toFixed(0);
-          const mn = Math.min(...eles).toFixed(0);
-          const gainTxt = d.eg != null ? ` · 爬升 <b>+${d.eg}m</b>` : "";
-          const lossTxt = elevDown != null ? ` / <b>-${elevDown}m</b>` : "";
-          chartMetaEl.innerHTML = `<span>最高 <b>${mx}m</b></span><span>最低 <b>${mn}m</b>${gainTxt}${lossTxt}</span>`;
+          const mx = Math.max(...eles).toFixed(0), mn = Math.min(...eles).toFixed(0);
+          chartMetaEl.innerHTML = `<span>最高 <b>${mx}m</b></span><span>最低 <b>${mn}m</b>` +
+            (d.eg != null ? ` · 爬升 <b>+${d.eg}m</b>` : "") +
+            (elevDown != null ? ` / <b>-${elevDown}m</b>` : "") + `</span>`;
         } else if (activeChartTab === "hr" && hrs) {
           const avg = Math.round(hrs.reduce((a, b) => a + b, 0) / hrs.length);
           const mx = Math.round(Math.max(...hrs));
@@ -1448,7 +2087,7 @@
         } else if (activeChartTab === "pace" && paceSecArr) {
           chartMetaEl.innerHTML = `<span>平均 <b>${escapeHtml(d.ap || "--")}</b></span>` +
             (d.bp ? `<span>${isCycling ? "最高" : "最佳"} <b>${escapeHtml(d.bp)}</b></span>` : "");
-        } else if (activeChartTab === "combo") {
+        } else {
           const items = [];
           if (eles) items.push(`<span style="color:#94a3b8">■ 海拔</span>`);
           if (hrs) items.push(`<span style="color:#ef4444">━ 心率</span>`);
@@ -1463,8 +2102,7 @@
         if (rect.width < 10 || rect.height < 10) return;
 
         const dpr = Math.min(window.devicePixelRatio || 1, 3);
-        const W = Math.round(rect.width);
-        const H = Math.round(rect.height);
+        const W = Math.round(rect.width), H = Math.round(rect.height);
         if (chartCanvas.width !== Math.round(W * dpr) || chartCanvas.height !== Math.round(H * dpr)) {
           chartCanvas.width = Math.round(W * dpr);
           chartCanvas.height = Math.round(H * dpr);
@@ -1474,9 +2112,8 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, W, H);
 
-        const padL = 10, padR = 10, padT = 14, padB = 20;
-        const plotW = W - padL - padR;
-        const plotH = H - padT - padB;
+        const padL = 10, padR = 10, padT = 12, padB = 19;
+        const plotW = W - padL - padR, plotH = H - padT - padB;
         const isLight = document.body.classList.contains("theme-light");
         const gridColor = isLight ? "rgba(15,23,42,0.09)" : "rgba(255,255,255,0.10)";
         const axisTextColor = isLight ? "#64748b" : "#94a3b8";
@@ -1484,23 +2121,17 @@
         const maxDist = Math.max(1, dists[N - 1]);
         const xOf = (i) => padL + (dists[i] / maxDist) * plotW;
 
-        // Horizontal gridlines
         ctx.strokeStyle = gridColor;
         ctx.lineWidth = 1;
         ctx.setLineDash([3, 3]);
         for (let k = 0; k <= 3; k++) {
           const y = padT + (plotH * k) / 3;
-          ctx.beginPath();
-          ctx.moveTo(padL, y);
-          ctx.lineTo(W - padR, y);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
         }
         ctx.setLineDash([]);
 
-        // Highlighted split vertical band
         if (highlightedSplitRange) {
-          const x0 = xOf(highlightedSplitRange[0]);
-          const x1 = xOf(highlightedSplitRange[1]);
+          const x0 = xOf(highlightedSplitRange[0]), x1 = xOf(highlightedSplitRange[1]);
           ctx.fillStyle = "rgba(244, 63, 94, 0.16)";
           ctx.fillRect(x0, padT, Math.max(2, x1 - x0), plotH);
         }
@@ -1513,7 +2144,6 @@
             const norm = (v - mn) / (mx - mn);
             return invert ? (padT + norm * plotH) : (padT + (1 - norm) * plotH);
           };
-
           if (fillTop) {
             const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
             grad.addColorStop(0, fillTop);
@@ -1526,126 +2156,71 @@
             ctx.fillStyle = grad;
             ctx.fill();
           }
-
           ctx.beginPath();
           for (let i = 0; i < N; i++) {
             const x = xOf(i), y = yOfVal(series[i]);
-            if (i === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
           }
           ctx.strokeStyle = color;
           ctx.lineWidth = lineWidth;
           ctx.lineJoin = "round";
           ctx.lineCap = "round";
           ctx.stroke();
-
           return yOfVal;
         }
 
         const dotRenderers = [];
-
         if (activeChartTab === "elev" && eles) {
-          const yFn = drawCurve(eles, {
-            color: "#10b981",
-            fillTop: "rgba(16, 185, 129, 0.36)",
-            fillBottom: "rgba(16, 185, 129, 0.02)",
-          });
+          const yFn = drawCurve(eles, { color: "#10b981", fillTop: "rgba(16,185,129,0.36)", fillBottom: "rgba(16,185,129,0.02)" });
           dotRenderers.push({ color: "#10b981", y: (i) => yFn(eles[i]) });
         } else if (activeChartTab === "hr" && hrs) {
-          // Subtle HR zone reference lines (Z2/Z3/Z4)
-          const hrMn = Math.min(...hrs) - 5;
-          const hrMx = Math.max(...hrs) + 5;
-          const zLines = [0.70, 0.80, 0.90].map((z) => z * maxHrRef);
-          ctx.strokeStyle = "rgba(239, 68, 68, 0.16)";
+          const hrMn = Math.min(...hrs) - 5, hrMx = Math.max(...hrs) + 5;
+          ctx.strokeStyle = "rgba(239,68,68,0.16)";
           ctx.lineWidth = 1;
-          for (const zv of zLines) {
+          for (const zv of [0.70, 0.80, 0.90].map((z) => z * maxHrRef)) {
             if (zv > hrMn && zv < hrMx) {
               const zy = padT + (1 - (zv - hrMn) / (hrMx - hrMn)) * plotH;
-              ctx.beginPath();
-              ctx.moveTo(padL, zy);
-              ctx.lineTo(W - padR, zy);
-              ctx.stroke();
+              ctx.beginPath(); ctx.moveTo(padL, zy); ctx.lineTo(W - padR, zy); ctx.stroke();
             }
           }
-          const yFn = drawCurve(hrs, {
-            color: "#ef4444",
-            fillTop: "rgba(239, 68, 68, 0.28)",
-            fillBottom: "rgba(239, 68, 68, 0.02)",
-            customMin: hrMn,
-            customMax: hrMx,
-          });
+          const yFn = drawCurve(hrs, { color: "#ef4444", fillTop: "rgba(239,68,68,0.28)", fillBottom: "rgba(239,68,68,0.02)", customMin: hrMn, customMax: hrMx });
           dotRenderers.push({ color: "#ef4444", y: (i) => yFn(hrs[i]) });
         } else if (activeChartTab === "pace" && paceSecArr) {
           if (isCycling) {
-            const yFn = drawCurve(speedKmhArr, {
-              color: "#3b82f6",
-              fillTop: "rgba(59, 130, 246, 0.30)",
-              fillBottom: "rgba(59, 130, 246, 0.02)",
-            });
+            const yFn = drawCurve(speedKmhArr, { color: "#3b82f6", fillTop: "rgba(59,130,246,0.30)", fillBottom: "rgba(59,130,246,0.02)" });
             dotRenderers.push({ color: "#3b82f6", y: (i) => yFn(speedKmhArr[i]) });
           } else {
-            // Invert Y so faster (smaller sec/km) is higher!
             const pMin = Math.max(110, percentile(paceSecArr, 0.02) - 10);
             const pMax = percentile(paceSecArr, 0.98) + 15;
-            const yFn = drawCurve(paceSecArr, {
-              color: "#3b82f6",
-              fillTop: "rgba(59, 130, 246, 0.30)",
-              fillBottom: "rgba(59, 130, 246, 0.02)",
-              invert: true,
-              customMin: pMin,
-              customMax: pMax,
-            });
+            const yFn = drawCurve(paceSecArr, { color: "#3b82f6", fillTop: "rgba(59,130,246,0.30)", fillBottom: "rgba(59,130,246,0.02)", invert: true, customMin: pMin, customMax: pMax });
             dotRenderers.push({ color: "#3b82f6", y: (i) => yFn(paceSecArr[i]) });
           }
         } else if (activeChartTab === "combo") {
-          if (eles) {
-            drawCurve(eles, {
-              color: "rgba(148, 163, 184, 0.55)",
-              fillTop: "rgba(148, 163, 184, 0.26)",
-              fillBottom: "rgba(148, 163, 184, 0.02)",
-              lineWidth: 1.2,
-            });
-          }
+          if (eles) drawCurve(eles, { color: "rgba(148,163,184,0.55)", fillTop: "rgba(148,163,184,0.26)", fillBottom: "rgba(148,163,184,0.02)", lineWidth: 1.2 });
           if (paceSecArr) {
-            const series = isCycling ? speedKmhArr : paceSecArr;
-            const yFn = drawCurve(series, {
-              color: "#3b82f6",
-              invert: !isCycling,
-              lineWidth: 1.8,
-            });
-            dotRenderers.push({ color: "#3b82f6", y: (i) => yFn(series[i]) });
+            const ser = isCycling ? speedKmhArr : paceSecArr;
+            const yFn = drawCurve(ser, { color: "#3b82f6", invert: !isCycling, lineWidth: 1.8 });
+            dotRenderers.push({ color: "#3b82f6", y: (i) => yFn(ser[i]) });
           }
           if (hrs) {
-            const yFn = drawCurve(hrs, {
-              color: "#ef4444",
-              lineWidth: 1.8,
-            });
+            const yFn = drawCurve(hrs, { color: "#ef4444", lineWidth: 1.8 });
             dotRenderers.push({ color: "#ef4444", y: (i) => yFn(hrs[i]) });
           }
         }
 
-        // X-axis distance labels (0, mid, end)
         ctx.fillStyle = axisTextColor;
         ctx.font = "10px -apple-system, sans-serif";
-        ctx.textAlign = "left";
-        ctx.fillText("0 km", padL, H - 5);
-        ctx.textAlign = "center";
-        ctx.fillText(`${(maxDist / 2000).toFixed(1)} km`, padL + plotW / 2, H - 5);
-        ctx.textAlign = "right";
-        ctx.fillText(`${(maxDist / 1000).toFixed(2)} km`, W - padR, H - 5);
+        ctx.textAlign = "left"; ctx.fillText("0 km", padL, H - 4);
+        ctx.textAlign = "center"; ctx.fillText(`${(maxDist / 2000).toFixed(1)} km`, padL + plotW / 2, H - 4);
+        ctx.textAlign = "right"; ctx.fillText(`${(maxDist / 1000).toFixed(2)} km`, W - padR, H - 4);
 
-        // Active vertical crosshair + glowing point(s)
         if (selectedIndex != null) {
           const cx = xOf(selectedIndex);
-          ctx.strokeStyle = isLight ? "rgba(15, 23, 42, 0.55)" : "rgba(248, 250, 252, 0.72)";
+          ctx.strokeStyle = isLight ? "rgba(15,23,42,0.55)" : "rgba(248,250,252,0.75)";
           ctx.lineWidth = 1.2;
           ctx.setLineDash([3, 2]);
-          ctx.beginPath();
-          ctx.moveTo(cx, padT - 4);
-          ctx.lineTo(cx, padT + plotH);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(cx, padT - 4); ctx.lineTo(cx, padT + plotH); ctx.stroke();
           ctx.setLineDash([]);
-
           for (const dr of dotRenderers) {
             const cy = Math.max(padT, Math.min(padT + plotH, dr.y(selectedIndex)));
             ctx.beginPath();
@@ -1664,12 +2239,10 @@
         const padL = 10, padR = 10;
         const rel = Math.max(0, Math.min(1, (clientX - rect.left - padL) / Math.max(1, rect.width - padL - padR)));
         const targetDist = rel * dists[N - 1];
-        // Binary search nearest dists index
         let lo = 0, hi = N - 1;
         while (lo < hi) {
           const mid = (lo + hi) >> 1;
-          if (dists[mid] < targetDist) lo = mid + 1;
-          else hi = mid;
+          if (dists[mid] < targetDist) lo = mid + 1; else hi = mid;
         }
         return lo;
       }
@@ -1697,22 +2270,21 @@
         chartCanvas.addEventListener("pointerdown", (ev) => {
           ev.stopPropagation();
           stopPlayback();
+          if (drawerState === "expanded") setDrawerState("half", { refit: false });
           scrubbing = true;
           try { chartCanvas.setPointerCapture(ev.pointerId); } catch (_) {}
           focusPoint(indexFromCanvasX(ev.clientX));
         });
         chartCanvas.addEventListener("pointermove", (ev) => {
           if (!scrubbing && ev.pointerType !== "mouse") return;
-          if (scrubbing || ev.buttons > 0) {
-            focusPoint(indexFromCanvasX(ev.clientX));
-          }
+          if (scrubbing || ev.buttons > 0) focusPoint(indexFromCanvasX(ev.clientX));
         });
         const endScrub = () => { scrubbing = false; };
         chartCanvas.addEventListener("pointerup", endScrub);
         chartCanvas.addEventListener("pointercancel", endScrub);
       }
 
-      // 10. Interactive Splits List (Click Split -> Highlight & Focus Segment on Map + Chart)
+      // 12. Interactive Splits (Clicking a Split Smoothly Snaps Drawer to Half 46% & Focuses Map!)
       const hasSplits = Array.isArray(d.sp) && d.sp.length >= 2;
       let activeSplitIdx = null;
       if (hasSplits) {
@@ -1722,8 +2294,7 @@
         document.getElementById("splitsTitle").textContent =
           unit === "km" ? "⏱️ 每公里分段（点击聚焦地图）" : `⏱️ 分段配速 (${unit}/段 · 点击聚焦)`;
 
-        const fastest = Math.min(...d.sp);
-        const slowest = Math.max(...d.sp);
+        const fastest = Math.min(...d.sp), slowest = Math.max(...d.sp);
         const range = slowest - fastest || 1;
         const listEl = document.getElementById("splitsList");
 
@@ -1749,15 +2320,14 @@
               row.classList.remove("selected");
               renderSplitHighlight();
               redrawChart();
-              fitBoundsClean(activeBounds);
+              setDrawerState("half", { refit: true, targetBounds: activeBounds });
               return;
             }
             activeSplitIdx = idx;
             listEl.querySelectorAll(".split-row").forEach((el) => el.classList.remove("selected"));
             row.classList.add("selected");
 
-            const dStart = idx * lapDistM;
-            const dEnd = (idx + 1) * lapDistM;
+            const dStart = idx * lapDistM, dEnd = (idx + 1) * lapDistM;
             let sIdx = 0;
             while (sIdx < N - 1 && dists[sIdx] < dStart) sIdx++;
             let eIdx = sIdx;
@@ -1768,30 +2338,26 @@
             renderSplitHighlight();
             focusPoint(Math.floor((sIdx + eIdx) / 2), { panIfOutside: false });
             const segBounds = L.latLngBounds(activePts.slice(sIdx, eIdx + 1));
-            fitBoundsClean(segBounds);
+            // Auto-snap smoothly down to half (46%) so upper 54% clearly displays the highlighted km!
+            setDrawerState("half", { refit: true, targetBounds: segBounds });
           });
 
           listEl.appendChild(row);
         });
       }
 
-      // 11. Smooth Playback (▶️ / ⏸️ + 1x / 2x / 4x + Glowing Tail)
+      // 13. Smooth Playback (▶️ / ⏸️ + 1x / 2x / 4x)
       const btnPlay = document.getElementById("btnPlay");
       const btnSpeed = document.getElementById("btnSpeed");
       const speeds = [1, 2, 4];
-      let speedIdx = 0;
-      let playing = false;
-      let playRaf = null;
-      let playProgress = 0; // float index in [0, N-1]
-      let lastFrameTs = 0;
-      let tailPolyline = null;
+      let speedIdx = 0, playing = false, playRaf = null, playProgress = 0, lastFrameTs = 0, tailPolyline = null;
 
       function stopPlayback() {
         playing = false;
         if (playRaf) cancelAnimationFrame(playRaf);
         playRaf = null;
         btnPlay.textContent = "▶️ 回放";
-        btnPlay.classList.remove("active");
+        btnPlay.classList.remove("playing");
       }
 
       function playbackStep(ts) {
@@ -1800,9 +2366,7 @@
         const dtSec = Math.min(0.1, (ts - lastFrameTs) / 1000);
         lastFrameTs = ts;
 
-        // Complete whole track in ~18s at 1x
-        const ptsPerSec = (N / 18.0) * speeds[speedIdx];
-        playProgress += ptsPerSec * dtSec;
+        playProgress += (N / 18.0) * speeds[speedIdx] * dtSec;
         if (playProgress >= N - 1) {
           playProgress = N - 1;
           focusPoint(N - 1, { panIfOutside: true });
@@ -1810,31 +2374,20 @@
           stopPlayback();
           return;
         }
-
         const idx = Math.floor(playProgress);
         focusPoint(idx, { panIfOutside: true });
         if (!tailPolyline) {
           tailPolyline = L.polyline(activePts.slice(0, idx + 1), {
-            renderer: canvasRenderer,
-            color: "#38bdf8",
-            weight: 5.2,
-            opacity: 0.92,
-            lineCap: "round",
-            lineJoin: "round",
-            interactive: false,
+            renderer: canvasRenderer, color: "#38bdf8", weight: 5.2, opacity: 0.92, lineCap: "round", lineJoin: "round", interactive: false,
           }).addTo(playbackTailLayer);
         } else {
           tailPolyline.setLatLngs(activePts.slice(0, idx + 1));
         }
-
         playRaf = requestAnimationFrame(playbackStep);
       }
 
       btnPlay.addEventListener("click", () => {
-        if (playing) {
-          stopPlayback();
-          return;
-        }
+        if (playing) { stopPlayback(); return; }
         if (playProgress >= N - 1 || selectedIndex == null) {
           playProgress = 0;
           playbackTailLayer.clearLayers();
@@ -1845,7 +2398,7 @@
         playing = true;
         lastFrameTs = 0;
         btnPlay.textContent = "⏸️ 暂停";
-        btnPlay.classList.add("active");
+        btnPlay.classList.add("playing");
         playRaf = requestAnimationFrame(playbackStep);
       });
 
@@ -1854,71 +2407,589 @@
         btnSpeed.textContent = `${speeds[speedIdx]}x`;
       });
 
-      // 12. Drawer Toggle + Toolbar Bindings
-      const expandHint = document.getElementById("expandHint");
-      document.getElementById("drawerHead").addEventListener("click", () => {
-        const expanded = drawer.classList.toggle("expanded");
-        expandHint.textContent = expanded ? "点击收起，查看全屏地图 ⌄" : "点击展开路书分析 · 双向联动图表与分段 ⌃";
-        if (expanded) {
-          setTimeout(() => redrawChart(), 260);
+      // =========================================================================
+      // 14. Pure Client-Side 1080x1440 HD Share Poster Studio (Zero Backend!)
+      // =========================================================================
+      const shareModal = document.getElementById("shareModal");
+      const posterCanvas = document.getElementById("posterCanvas");
+      const posterImg = document.getElementById("sharePosterImg");
+      const posterFrame = document.getElementById("posterFrame");
+      const inpTitle = document.getElementById("inpPosterTitle");
+      const inpLoc = document.getElementById("inpPosterLoc");
+      const togShowLoc = document.getElementById("togShowLoc");
+      const togPaceMode = document.getElementById("togPaceMode");
+
+      let posterTheme = "dark"; // dark | light | map | sticker
+      let posterShowLoc = true;
+      let posterUseSpeed = isCycling; // false = min/km pace, true = km/h speed
+      let geoFetched = false;
+      let posterRenderSeq = 0;
+
+      inpTitle.value = d.t || "佳明运动轨迹";
+      inpLoc.value = d.loc || "";
+
+      function syncPosterToggleUI() {
+        togShowLoc.classList.toggle("active", posterShowLoc);
+        togShowLoc.textContent = posterShowLoc ? "📍 显示区位" : "📍 隐藏区位";
+        togPaceMode.classList.toggle("active", true);
+        togPaceMode.textContent = posterUseSpeed ? "⚡ 平均速度 (km/h)" : "⚡ 平均配速 (min/km)";
+      }
+      syncPosterToggleUI();
+
+      // Web Mercator projection helpers for CartoDB CORS tile compositing (WGS-84)
+      function lonToTileX(lon, z) { return ((lon + 180) / 360) * Math.pow(2, z); }
+      function latToTileY(lat, z) {
+        const rad = lat * Math.PI / 180;
+        return ((1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2) * Math.pow(2, z);
+      }
+
+      function loadCorsImage(url, timeoutMs = 3000) {
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.crossOrigin = "anonymous";
+          let settled = false;
+          const timer = setTimeout(() => {
+            if (!settled) { settled = true; resolve(null); }
+          }, timeoutMs);
+          img.onload = () => {
+            if (!settled) { settled = true; clearTimeout(timer); resolve(img); }
+          };
+          img.onerror = () => {
+            if (!settled) { settled = true; clearTimeout(timer); resolve(null); }
+          };
+          img.src = url;
+        });
+      }
+
+      function drawDarkDotGridBg(ctx, W, H) {
+        const grad = ctx.createLinearGradient(0, 0, 0, H);
+        grad.addColorStop(0, "#080e1d");
+        grad.addColorStop(0.52, "#0f172a");
+        grad.addColorStop(1, "#070b15");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Soft radial glow behind center track
+        const rg = ctx.createRadialGradient(W * 0.5, H * 0.46, 40, W * 0.5, H * 0.46, 520);
+        rg.addColorStop(0, "rgba(59, 130, 246, 0.16)");
+        rg.addColorStop(1, "rgba(15, 23, 42, 0)");
+        ctx.fillStyle = rg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle fine dot matrix
+        ctx.fillStyle = "rgba(148, 163, 184, 0.11)";
+        for (let y = 40; y < H; y += 36) {
+          for (let x = 40; x < W; x += 36) {
+            ctx.beginPath();
+            ctx.arc(x, y, 1.3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      function formatPosterDate(rawDt) {
+        if (!rawDt) return "";
+        const cleaned = String(rawDt).replace(/-/g, ".").replace("T", " ").trim();
+        const parts = cleaned.split(" ");
+        return parts.length >= 2 ? `${parts[0]} · ${parts[1].slice(0, 5)}` : cleaned;
+      }
+
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      async function renderSharePoster() {
+        const seq = ++posterRenderSeq;
+        const W = 1080, H = 1440;
+        const ctx = posterCanvas.getContext("2d");
+        ctx.clearRect(0, 0, W, H);
+        posterFrame.classList.toggle("checkerboard", posterTheme === "sticker");
+
+        // Route box coordinates on 1080x1440 canvas
+        const boxL = 96, boxR = W - 96;
+        const boxT = 278, boxB = eles ? 860 : 940;
+        const boxW = boxR - boxL, boxH = boxB - boxT;
+
+        // Compute WGS-84 track bounds
+        let minLat = Infinity, maxLat = -Infinity, minLon = Infinity, maxLon = -Infinity;
+        for (let i = 0; i < N; i++) {
+          if (lats[i] < minLat) minLat = lats[i];
+          if (lats[i] > maxLat) maxLat = lats[i];
+          if (lons[i] < minLon) minLon = lons[i];
+          if (lons[i] > maxLon) maxLon = lons[i];
+        }
+
+        let projectedTrack = null;
+        let mapTileSuccess = false;
+
+        // 1. Background layer by theme
+        if (posterTheme === "dark") {
+          drawDarkDotGridBg(ctx, W, H);
+        } else if (posterTheme === "light") {
+          const g = ctx.createLinearGradient(0, 0, 0, H);
+          g.addColorStop(0, "#fafaf9");
+          g.addColorStop(1, "#f1f5f9");
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, W, H);
+          // Editorial subtle outer frame
+          ctx.strokeStyle = "rgba(15, 23, 42, 0.08)";
+          ctx.lineWidth = 2;
+          drawRoundedRect(ctx, 36, 36, W - 72, H - 72, 28);
+          ctx.stroke();
+        } else if (posterTheme === "map") {
+          // Draw fallback first, then try CartoDB Dark Matter CORS tiles (3s timeout)
+          drawDarkDotGridBg(ctx, W, H);
+
+          const midLat = (minLat + maxLat) / 2;
+          const midLon = (minLon + maxLon) / 2;
+          // Pick best zoom level so route fits comfortably inside boxW x boxH
+          let bestZ = 14;
+          for (let z = 16; z >= 5; z--) {
+            const dx = Math.abs(lonToTileX(maxLon, z) - lonToTileX(minLon, z)) * 256;
+            const dy = Math.abs(latToTileY(minLat, z) - latToTileY(maxLat, z)) * 256;
+            if (dx <= boxW * 0.86 && dy <= boxH * 0.86) {
+              bestZ = z;
+              break;
+            }
+          }
+
+          const cxTile = lonToTileX(midLon, bestZ);
+          const cyTile = latToTileY(midLat, bestZ);
+          const centerCanvasX = (boxL + boxR) / 2;
+          const centerCanvasY = (boxT + boxB) / 2;
+
+          const minTx = Math.floor(cxTile - centerCanvasX / 256) - 1;
+          const maxTx = Math.floor(cxTile + (W - centerCanvasX) / 256) + 1;
+          const minTy = Math.floor(cyTile - centerCanvasY / 256) - 1;
+          const maxTy = Math.floor(cyTile + (H - centerCanvasY) / 256) + 1;
+
+          const subs = ["a", "b", "c", "d"];
+          const jobs = [];
+          const maxIndex = Math.pow(2, bestZ);
+          for (let ty = minTy; ty <= maxTy; ty++) {
+            if (ty < 0 || ty >= maxIndex) continue;
+            for (let tx = minTx; tx <= maxTx; tx++) {
+              const wrapTx = ((tx % maxIndex) + maxIndex) % maxIndex;
+              const sub = subs[(wrapTx + ty) & 3];
+              const url = `https://${sub}.basemaps.cartocdn.com/dark_all/${bestZ}/${wrapTx}/${ty}@2x.png`;
+              jobs.push({ tx, ty, promise: loadCorsImage(url, 3000) });
+            }
+          }
+
+          const loadedTiles = await Promise.all(jobs.map((j) => j.promise));
+          if (seq !== posterRenderSeq) return; // Superseded by newer edit
+
+          const allOk = loadedTiles.length > 0 && loadedTiles.every((img) => img !== null);
+          if (allOk) {
+            mapTileSuccess = true;
+            ctx.fillStyle = "#090f1e";
+            ctx.fillRect(0, 0, W, H);
+            for (let i = 0; i < jobs.length; i++) {
+              const img = loadedTiles[i];
+              const dx = Math.round(centerCanvasX + (jobs[i].tx - cxTile) * 256);
+              const dy = Math.round(centerCanvasY + (jobs[i].ty - cyTile) * 256);
+              ctx.drawImage(img, dx, dy, 256, 256);
+            }
+            // Top & bottom sleek dark vignettes for high text contrast
+            const topV = ctx.createLinearGradient(0, 0, 0, 340);
+            topV.addColorStop(0, "rgba(7, 11, 21, 0.90)");
+            topV.addColorStop(1, "rgba(7, 11, 21, 0)");
+            ctx.fillStyle = topV;
+            ctx.fillRect(0, 0, W, 340);
+
+            const botV = ctx.createLinearGradient(0, H - 560, 0, H);
+            botV.addColorStop(0, "rgba(7, 11, 21, 0)");
+            botV.addColorStop(0.45, "rgba(7, 11, 21, 0.86)");
+            botV.addColorStop(1, "rgba(7, 11, 21, 0.96)");
+            ctx.fillStyle = botV;
+            ctx.fillRect(0, H - 560, W, 560);
+
+            // Project WGS-84 track in exact Mercator alignment with CartoDB tiles!
+            projectedTrack = lats.map((lat, idx) => [
+              centerCanvasX + (lonToTileX(lons[idx], bestZ) - cxTile) * 256,
+              centerCanvasY + (latToTileY(lat, bestZ) - cyTile) * 256,
+            ]);
+          } else {
+            // Smooth fallback to dark dot grid (already drawn)
+            showToast("底图瓦片加载超时，已平滑降级为暗夜网格");
+          }
+        }
+        // sticker theme stays transparent!
+
+        // Project track for non-tile modes (aspect-ratio-preserving Mercator / cosine fit)
+        if (!projectedTrack) {
+          const cosLat = Math.max(0.2, Math.cos(((minLat + maxLat) / 2) * Math.PI / 180));
+          const xs = lons.map((lon) => (lon - minLon) * cosLat);
+          const ys = lats.map((lat) => maxLat - lat); // north up
+          const spanX = Math.max(1e-6, Math.max(...xs));
+          const spanY = Math.max(1e-6, Math.max(...ys));
+          const scale = Math.min(boxW / spanX, boxH / spanY) * 0.90;
+          const offX = boxL + (boxW - spanX * scale) / 2;
+          const offY = boxT + (boxH - spanY * scale) / 2;
+          projectedTrack = xs.map((x, i) => [offX + x * scale, offY + ys[i] * scale]);
+        }
+
+        const isLightPoster = posterTheme === "light";
+        const isSticker = posterTheme === "sticker";
+        const primaryTxt = isLightPoster ? "#0f172a" : "#ffffff";
+        const secondaryTxt = isLightPoster ? "#64748b" : "#94a3b8";
+
+        ctx.save();
+        if (isSticker) {
+          ctx.shadowColor = "rgba(0, 0, 0, 0.65)";
+          ctx.shadowBlur = 14;
+          ctx.shadowOffsetY = 3;
+        }
+
+        // 2. Top Header Zone
+        const padX = 76;
+        let curY = 82;
+
+        // Sport type capsule badge
+        const badgeText = d.ty || (isCycling ? "骑行" : "运动");
+        ctx.font = "700 26px -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif";
+        const bw = ctx.measureText(badgeText).width + 44;
+        ctx.fillStyle = isLightPoster ? "rgba(37, 99, 235, 0.12)" : "rgba(59, 130, 246, 0.25)";
+        drawRoundedRect(ctx, padX, curY, bw, 46, 23);
+        ctx.fill();
+        ctx.fillStyle = isLightPoster ? "#2563eb" : "#60a5fa";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText(badgeText, padX + 22, curY + 24);
+
+        // Date & location on top-right / subline
+        const dateFmt = formatPosterDate(d.dt);
+        const locVal = posterShowLoc ? inpLoc.value.trim() : "";
+        const metaRight = [dateFmt, locVal ? `📍 ${locVal}` : ""].filter(Boolean).join("   ");
+
+        curY += 74;
+        ctx.font = "800 50px -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif";
+        ctx.fillStyle = primaryTxt;
+        ctx.textBaseline = "top";
+        const titleStr = (inpTitle.value.trim() || d.t || "佳明运动轨迹").slice(0, 24);
+        ctx.fillText(titleStr, padX, curY);
+
+        curY += 66;
+        if (metaRight) {
+          ctx.font = "500 26px -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif";
+          ctx.fillStyle = isSticker ? "rgba(255,255,255,0.88)" : secondaryTxt;
+          ctx.fillText(metaRight, padX, curY);
+        }
+        ctx.restore();
+
+        // 3. Center Trajectory Visual (Anti-aliased + Subtle Glow + Active Color Mode)
+        ctx.save();
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        // Outer luminous glow pass
+        ctx.beginPath();
+        for (let i = 0; i < N; i++) {
+          const [px, py] = projectedTrack[i];
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        if (isLightPoster) {
+          ctx.strokeStyle = "rgba(37, 99, 235, 0.15)";
+          ctx.lineWidth = 18;
+        } else {
+          ctx.strokeStyle = "rgba(56, 189, 248, 0.28)";
+          ctx.lineWidth = 22;
+          ctx.shadowColor = "rgba(56, 189, 248, 0.55)";
+          ctx.shadowBlur = 18;
+        }
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // Crisp colored foreground segments
+        const posterColorTheme = isLightPoster ? "light" : "dark";
+        if (currentColorMode === "classic") {
+          ctx.beginPath();
+          for (let i = 0; i < N; i++) {
+            const [px, py] = projectedTrack[i];
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.strokeStyle = isLightPoster ? "#2563eb" : "#38bdf8";
+          ctx.lineWidth = 8.5;
+          ctx.stroke();
+        } else {
+          ctx.lineWidth = 9;
+          for (let i = 0; i < N - 1; i++) {
+            ctx.beginPath();
+            ctx.moveTo(projectedTrack[i][0], projectedTrack[i][1]);
+            ctx.lineTo(projectedTrack[i + 1][0], projectedTrack[i + 1][1]);
+            ctx.strokeStyle = getSegmentColor(i, currentColorMode, posterColorTheme);
+            ctx.stroke();
+          }
+        }
+
+        // Green Start & Red End luminous dots
+        const [sx, sy] = projectedTrack[0];
+        const [ex, ey] = projectedTrack[N - 1];
+        for (const [mx, my, col] of [[sx, sy, "#22c55e"], [ex, ey, "#ef4444"]]) {
+          ctx.beginPath();
+          ctx.arc(mx, my, 18, 0, Math.PI * 2);
+          ctx.fillStyle = col === "#22c55e" ? "rgba(34,197,94,0.32)" : "rgba(239,68,68,0.32)";
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(mx, my, 10, 0, Math.PI * 2);
+          ctx.fillStyle = col;
+          ctx.fill();
+          ctx.lineWidth = 3.5;
+          ctx.strokeStyle = "#ffffff";
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 4. Mini Elevation Silhouette below route (if elevation exists & not sticker? Keep subtle even on sticker!)
+        if (eles && !isSticker) {
+          const eL = padX, eR = W - padX, eT = 895, eB = 980;
+          const eW = eR - eL, eH = eB - eT;
+          const eMin = Math.min(...eles), eMax = Math.max(...eles);
+          const eSpan = Math.max(1, eMax - eMin);
+          const maxD = Math.max(1, dists[N - 1]);
+
+          ctx.save();
+          const eGrad = ctx.createLinearGradient(0, eT, 0, eB);
+          eGrad.addColorStop(0, isLightPoster ? "rgba(15,23,42,0.16)" : "rgba(148,163,184,0.28)");
+          eGrad.addColorStop(1, "rgba(148,163,184,0.01)");
+
+          ctx.beginPath();
+          ctx.moveTo(eL, eB);
+          for (let i = 0; i < N; i++) {
+            const x = eL + (dists[i] / maxD) * eW;
+            const y = eB - ((eles[i] - eMin) / eSpan) * eH;
+            ctx.lineTo(x, y);
+          }
+          ctx.lineTo(eR, eB);
+          ctx.closePath();
+          ctx.fillStyle = eGrad;
+          ctx.fill();
+
+          ctx.beginPath();
+          for (let i = 0; i < N; i++) {
+            const x = eL + (dists[i] / maxD) * eW;
+            const y = eB - ((eles[i] - eMin) / eSpan) * eH;
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = isLightPoster ? "rgba(15,23,42,0.32)" : "rgba(148,163,184,0.52)";
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 5. Bottom Core Data Matrix
+        ctx.save();
+        if (isSticker) {
+          ctx.shadowColor = "rgba(0, 0, 0, 0.72)";
+          ctx.shadowBlur = 16;
+          ctx.shadowOffsetY = 3;
+        }
+
+        // Subtle divider line (non-sticker)
+        if (!isSticker) {
+          ctx.strokeStyle = isLightPoster ? "rgba(15,23,42,0.10)" : "rgba(255,255,255,0.12)";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(padX, 1018);
+          ctx.lineTo(W - padX, 1018);
+          ctx.stroke();
+        }
+
+        // Hero Oversized Distance
+        const distNumText = totalDistKmNum > 0.01 ? totalDistKmNum.toFixed(2) : (d.dur || "--");
+        const distUnitText = totalDistKmNum > 0.01 ? " km" : "";
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "alphabetic";
+        ctx.font = "900 124px -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'PingFang SC', sans-serif";
+        const numW = ctx.measureText(distNumText).width;
+        ctx.font = "700 44px -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif";
+        const unitW = ctx.measureText(distUnitText).width;
+        const startX = (W - (numW + unitW)) / 2;
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = primaryTxt;
+        ctx.font = "900 124px -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'PingFang SC', sans-serif";
+        ctx.fillText(distNumText, startX, 1146);
+        if (distUnitText) {
+          ctx.fillStyle = isLightPoster ? "#2563eb" : "#38bdf8";
+          ctx.font = "700 44px -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif";
+          ctx.fillText(distUnitText, startX + numW + 4, 1142);
+        }
+
+        // Primary metrics row (centered symmetrically based on available fields)
+        const row1 = [
+          { lbl: "运动时长", val: d.dur || fmtTimeSec(totalDurSecNum) },
+          { lbl: posterUseSpeed ? "平均速度" : "平均配速", val: posterUseSpeed ? avgSpeedStr : avgPaceStr },
+        ];
+        if (avgHrScalar != null) row1.push({ lbl: "平均心率", val: `${avgHrScalar} bpm` });
+
+        const colSpan1 = (W - padX * 2) / row1.length;
+        ctx.textAlign = "center";
+        row1.forEach((m, i) => {
+          const cx = padX + colSpan1 * (i + 0.5);
+          ctx.fillStyle = primaryTxt;
+          ctx.font = "800 42px -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif";
+          ctx.fillText(m.val, cx, 1236);
+          ctx.fillStyle = isSticker ? "rgba(255,255,255,0.78)" : secondaryTxt;
+          ctx.font = "500 22px -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif";
+          ctx.fillText(m.lbl, cx, 1272);
+        });
+
+        // Secondary metrics row (Elevation Gain + Calories — omitted if missing, centered symmetrically)
+        const row2 = [];
+        if (d.eg != null) row2.push({ lbl: "累计爬升", val: `+${d.eg} m` });
+        if (d.cal != null) row2.push({ lbl: "消耗热量", val: `${Number(d.cal).toLocaleString()} kcal` });
+        if (row2.length) {
+          const gapW = 300;
+          const totalW = gapW * row2.length;
+          const leftStart = (W - totalW) / 2;
+          row2.forEach((m, i) => {
+            const cx = leftStart + gapW * (i + 0.5);
+            ctx.fillStyle = primaryTxt;
+            ctx.font = "700 32px -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif";
+            ctx.fillText(m.val, cx, 1340);
+            ctx.fillStyle = isSticker ? "rgba(255,255,255,0.75)" : secondaryTxt;
+            ctx.font = "500 20px -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif";
+            ctx.fillText(m.lbl, cx, 1370);
+          });
+        }
+
+        // Subtle signature watermark
+        ctx.textAlign = "center";
+        ctx.fillStyle = isLightPoster ? "rgba(100,116,139,0.55)" : "rgba(148,163,184,0.55)";
+        ctx.font = "700 18px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText("GARMIN TRACK", W / 2, 1412);
+        ctx.restore();
+
+        // Render PNG Data URL into visible <img> (with zero-taint safety guard)
+        try {
+          const dataUrl = posterCanvas.toDataURL("image/png");
+          posterImg.src = dataUrl;
+        } catch (err) {
+          console.error("Canvas export tainted fallback:", err);
+          if (posterTheme === "map") {
+            posterTheme = "dark";
+            renderSharePoster();
+          }
+        }
+      }
+
+      // Silent BigDataCloud reverse geocoding if loc is empty (3s timeout)
+      async function maybeAutoReverseGeocode() {
+        if (geoFetched || inpLoc.value.trim()) return;
+        geoFetched = true;
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 3000);
+        try {
+          const url = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lats[0]}&longitude=${lons[0]}&localityLanguage=zh`;
+          const resp = await fetch(url, { signal: ctrl.signal });
+          if (!resp.ok) return;
+          const g = await resp.json();
+          const prov = (g.principalSubdivision || "").replace(/省|市|自治区|特别行政区/g, "");
+          const city = (g.city || g.locality || "").replace(/市|区/g, "");
+          const parts = [prov, city].filter((x, i, arr) => x && arr.indexOf(x) === i);
+          if (parts.length && !inpLoc.value.trim()) {
+            inpLoc.value = parts.join(" · ");
+            renderSharePoster();
+          }
+        } catch (_) {
+          // Silently ignore timeout/network failure
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      // Open / Close Share Poster Studio
+      document.getElementById("btnShare").addEventListener("click", () => {
+        stopPlayback();
+        closeAllFlyouts();
+        shareModal.classList.add("open");
+        renderSharePoster();
+        maybeAutoReverseGeocode();
+      });
+
+      document.getElementById("btnShareClose").addEventListener("click", () => {
+        shareModal.classList.remove("open");
+      });
+
+      document.querySelectorAll("#posterThemePills .theme-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#posterThemePills .theme-pill").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          posterTheme = btn.dataset.theme;
+          renderSharePoster();
+        });
+      });
+
+      let editTimer = null;
+      const schedulePosterRedraw = () => {
+        if (editTimer) clearTimeout(editTimer);
+        editTimer = setTimeout(() => renderSharePoster(), 150);
+      };
+      inpTitle.addEventListener("input", schedulePosterRedraw);
+      inpLoc.addEventListener("input", schedulePosterRedraw);
+
+      togShowLoc.addEventListener("click", () => {
+        posterShowLoc = !posterShowLoc;
+        syncPosterToggleUI();
+        renderSharePoster();
+      });
+
+      togPaceMode.addEventListener("click", () => {
+        posterUseSpeed = !posterUseSpeed;
+        syncPosterToggleUI();
+        renderSharePoster();
+      });
+
+      document.getElementById("btnShareSave").addEventListener("click", async () => {
+        const dateSlug = String(d.dt || "").slice(0, 10).replace(/[^\d]/g, "") || "activity";
+        const filename = `garmin-track-${dateSlug}.png`;
+        try {
+          const blob = await new Promise((resolve) => posterCanvas.toBlob(resolve, "image/png"));
+          if (!blob) {
+            showToast("生成图片失败，请长按预览图保存");
+            return;
+          }
+          const file = new File([blob], filename, { type: "image/png" });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              files: [file],
+              title: inpTitle.value.trim() || "佳明运动海报",
+            });
+            return;
+          }
+          // Fallback: <a download>
+          const dlUrl = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = dlUrl;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(dlUrl), 3000);
+          showToast("✅ 已触发海报下载，如未弹出请长按上方图片保存");
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+          showToast("💡 请直接长按上方预览图保存或转发");
         }
       });
 
-      const mapBtns = [
-        [document.getElementById("btnMapAmap"), "amap"],
-        [document.getElementById("btnMapSat"), "sat"],
-        [document.getElementById("btnMapTopo"), "topo"],
-        [document.getElementById("btnMapDark"), "dark"],
-      ];
-      mapBtns.forEach(([btn, mode]) => {
-        btn.addEventListener("click", () => {
-          if (currentMapMode === mode) return;
-          mapBtns.forEach(([b]) => b.classList.remove("active"));
-          btn.classList.add("active");
-          playbackTailLayer.clearLayers();
-          tailPolyline = null;
-          setBasemap(mode, false);
-        });
-      });
-
-      const colBtns = [
-        [document.getElementById("btnColClassic"), "classic"],
-        [document.getElementById("btnColPace"), "pace"],
-        [document.getElementById("btnColHr"), "hr"],
-        [document.getElementById("btnColGrade"), "grade"],
-      ];
-      colBtns.forEach(([btn, mode]) => {
-        btn.addEventListener("click", () => {
-          if (currentColorMode === mode) return;
-          colBtns.forEach(([b]) => b.classList.remove("active"));
-          btn.classList.add("active");
-          currentColorMode = mode;
-          renderRoute();
-        });
-      });
-
-      const btnKm = document.getElementById("btnKm");
-      btnKm.addEventListener("click", () => {
-        showKmMarkers = !showKmMarkers;
-        btnKm.classList.toggle("toggled", showKmMarkers);
-        renderKmMarkers();
-      });
-
-      document.getElementById("btnRecenter").addEventListener("click", () => {
-        stopPlayback();
-        activeSplitIdx = null;
-        highlightedSplitRange = null;
-        playbackTailLayer.clearLayers();
-        tailPolyline = null;
-        document.querySelectorAll(".split-row.selected").forEach((el) => el.classList.remove("selected"));
-        renderSplitHighlight();
+      // Window resize keeps snap heights & chart crisp
+      window.addEventListener("resize", () => {
+        applyDrawerHeightPx(getSnapHeight(drawerState));
         redrawChart();
-        fitBoundsClean(activeBounds);
       });
 
-      window.addEventListener("resize", () => redrawChart());
-
-      // Initial render: AMap street (GCJ-02) + focus start HUD
+      // 15. Initial Render: Collapsed (22%) -> AMap Street (GCJ-02) -> Fit to Visible Upper 78%
+      applyDrawerHeightPx(getSnapHeight("collapsed"));
+      updateSnapChips();
       setBasemap("amap", true);
       updateHud(0);
     })();
